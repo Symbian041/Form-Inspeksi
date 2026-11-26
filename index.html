@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FORM INSPEKSI - SPT Group</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            spt: {
+              navy: '#0F294A',
+              navyDark: '#091A30',
+              navyLight: '#183C6B',
+              amber: '#D97706',
+              amberBright: '#F59E0B',
+            }
+          },
+          borderRadius: {
+            none: '0px',
+            sm: '0px',
+            md: '0px',
+            lg: '0px',
+            xl: '0px',
+            '2xl': '0px',
+            full: '0px',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Enforce 0px Sharp Corporate Rectangular UI */
+    *, *::before, *::after {
+      border-radius: 0px !important;
+    }
+
+    /* Hazard Accent Bar */
+    .hazard-strip {
+      background: repeating-linear-gradient(
+        -45deg,
+        #D97706,
+        #D97706 10px,
+        #0F294A 10px,
+        #0F294A 20px
+      );
+    }
+
+    /* Hide Horizontal Scrollbar on Tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Touch Signature Canvas */
+    canvas.sig-pad {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Print Styling for Clean A4 Document */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 9.5pt !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-letterhead {
+        display: block !important;
+      }
+      .main-wrapper {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-all-sections .panel-section {
+        display: block !important;
+        page-break-inside: auto;
+        margin-bottom: 12px !important;
+        border: 1.5px solid #0F294A !important;
+        background-color: #FFFFFF !important;
+      }
+      .print-active-only .panel-section:not(.print-target) {
+        display: none !important;
+      }
+      .checklist-row, .barge-row, .signature-box {
+        page-break-inside: avoid;
+      }
+      .panel-section {
+        break-inside: avoid-page;
+      }
+      /* Hide empty optional inputs on print for clean appearance */
+      input.print-hide-empty:placeholder-shown,
+      textarea.print-hide-empty:placeholder-shown {
+        display: none !important;
+      }
+      input, select, textarea {
+        border: none !important;
+        border-bottom: 1px solid #64748B !important;
+        background: transparent !important;
+        padding: 2px 4px !important;
+        box-shadow: none !important;
+        color: #0F172A !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F1F5F9] text-slate-900 font-sans antialiased selection:bg-amber-200 selection:text-[#0F294A] overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+  <!-- Custom Confirmation Modal (No alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 no-print">
+    <div class="bg-white border-2 border-[#0F294A] max-w-md w-full p-6">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-[#0F294A] text-[#D97706] flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="modal-title" class="text-base font-extrabold uppercase tracking-wide text-[#0F294A]">Konfirmasi Tindakan</h3>
+      </div>
+      <p id="modal-message" class="text-sm text-slate-700 mb-6 leading-relaxed">Apakah Anda yakin ingin melanjutkan?</p>
+      <div class="flex justify-end gap-3">
+        <button id="modal-cancel" type="button" class="px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-800 bg-slate-200 hover:bg-slate-300 border border-slate-400 transition">
+          Batal
+        </button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-rose-700 hover:bg-rose-800 border border-rose-900 transition">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Corporate Hazard Bar -->
+  <div class="h-2.5 w-full hazard-strip"></div>
+
+  <!-- Main Container -->
+  <div class="main-wrapper max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+    <!-- OFFICIAL PRINT LETTERHEAD (Shown on A4 Print) -->
+    <div id="print-letterhead" class="print-only-letterhead hidden border-2 border-[#0F294A] bg-white p-4 mb-4">
+      <div class="flex items-center justify-between gap-4 border-b-2 border-[#0F294A] pb-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="print-group-logo"
+            src="https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT"
+            data-fallback="https://lh3.googleusercontent.com/d/1X6AqKlsYYIsEmUWJJfLF8TMPJUUPUURa"
+            alt="Logo SPT Group"
+            class="h-12 w-auto max-w-[110px] object-contain border border-slate-300 p-1 bg-white shrink-0"
+            onerror="handleLogoError(this, 'group')" />
+          <img id="print-entity-logo"
+            src="https://lh3.googleusercontent.com/d/1tXbep_7y9pM2OY31j81kcU69glyRC1rA"
+            data-fallback="https://lh3.googleusercontent.com/d/1X6AqKlsYYIsEmUWJJfLF8TMPJUUPUURa"
+            alt="Logo Perusahaan"
+            class="h-12 w-auto max-w-[110px] object-contain border border-slate-300 p-1 bg-white shrink-0"
+            onerror="handleLogoError(this, 'entity')" />
+          <div class="min-w-0">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#D97706]">SPT GROUP MINING OPERATION</div>
+            <div id="print-company-title" class="text-sm font-extrabold uppercase text-[#0F294A] truncate">PT Sandai Persada Tambang</div>
+            <div id="print-site-sub" class="text-[11px] text-slate-600 truncate">Sistem Manajemen Keselamatan Pertambangan &amp; Operasional</div>
+          </div>
+        </div>
+        <div class="text-right border-l-2 border-[#0F294A] pl-4 shrink-0">
+          <div class="text-lg font-extrabold uppercase tracking-wider text-[#0F294A]">FORM INSPEKSI</div>
+          <div class="text-[11px] font-bold text-slate-600">No. Dokumen:</div>
+          <div id="print-doc-code" class="text-xs font-mono font-extrabold text-[#0F294A]">SPT-INS-20261127-001</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN SCREEN HEADER -->
+    <header class="bg-[#0F294A] text-white border-2 border-[#0F294A] mb-5">
+      <div class="p-4 sm:p-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <!-- Brand Logos & Title -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4 min-w-0">
+          <div class="flex items-center gap-2.5 shrink-0">
+            <!-- SPT Group Master Logo -->
+            <div class="bg-white p-1.5 border-2 border-[#D97706] flex items-center justify-center h-14 sm:h-16 min-w-[64px]" title="Logo SPT Group">
+              <img id="header-group-logo"
+                src="https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT"
+                data-fallback="https://lh3.googleusercontent.com/d/1X6AqKlsYYIsEmUWJJfLF8TMPJUUPUURa"
+                alt="Logo SPT Group"
+                class="max-h-11 sm:max-h-13 w-auto object-contain"
+                onerror="handleLogoError(this, 'group')" />
+            </div>
+
+            <!-- Dynamic Entity Logo (SPT / LPT / SKU) -->
+            <div class="bg-white p-1.5 border-2 border-slate-300 flex items-center justify-center h-14 sm:h-16 min-w-[64px]" title="Logo Perusahaan Terpilih">
+              <img id="header-entity-logo"
+                src="https://lh3.googleusercontent.com/d/1tXbep_7y9pM2OY31j81kcU69glyRC1rA"
+                data-fallback="https://lh3.googleusercontent.com/d/1X6AqKlsYYIsEmUWJJfLF8TMPJUUPUURa"
+                alt="Logo PT Sandai Persada Tambang"
+                class="max-h-11 sm:max-h-13 w-auto object-contain"
+                onerror="handleLogoError(this, 'entity')" />
+            </div>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest bg-[#D97706] text-white">
+                SPT GROUP &bull; HSE &amp; OPERASIONAL
+              </span>
+              <span id="entity-badge" class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase bg-[#183C6B] text-amber-300 border border-amber-400/60">
+                PT SANDAI PERSADA TAMBANG (SPT)
+              </span>
+              <span id="autosave-status" class="text-[11px] text-slate-300 flex items-center gap-1.5 no-print">
+                <i class="fa-solid fa-cloud-check text-emerald-400"></i> Tersimpan otomatis
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase text-white leading-none">
+              FORM INSPEKSI
+            </h1>
+            <p class="text-xs text-slate-300 mt-1.5">
+              Hauling Road &bull; Front Loading &bull; Disposal &bull; Settling Pond &bull; Area Jetty &bull; Inspeksi Tongkang
+            </p>
+          </div>
+        </div>
+
+        <!-- Toolbar Actions -->
+        <div class="hidden sm:flex flex-wrap items-center gap-2 shrink-0 no-print">
+          <button type="button" onclick="saveFormManual()" class="px-3 py-2 bg-[#183C6B] hover:bg-[#234F8A] text-white text-xs font-bold uppercase tracking-wider border border-[#D97706] flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-floppy-disk text-amber-400"></i>
+            <span>Simpan Draf</span>
+          </button>
+          <button type="button" onclick="exportCSV()" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider border border-emerald-900 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-file-csv"></i>
+            <span>CSV</span>
+          </button>
+          <button type="button" onclick="exportJSON()" class="px-3 py-2 bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold uppercase tracking-wider border border-sky-900 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-file-code"></i>
+            <span>JSON</span>
+          </button>
+          <button type="button" onclick="triggerPrint('all')" class="px-3.5 py-2 bg-[#D97706] hover:bg-amber-500 text-white text-xs font-extrabold uppercase tracking-wider border border-amber-800 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-print"></i>
+            <span>Cetak Semua / PDF</span>
+          </button>
+          <button type="button" onclick="triggerPrint('active')" class="px-3 py-2 bg-white hover:bg-slate-100 text-[#0F294A] text-xs font-extrabold uppercase tracking-wider border border-slate-300 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-file-lines"></i>
+            <span>Cetak Bagian Aktif</span>
+          </button>
+          <button type="button" onclick="confirmResetForm()" title="Reset Form" class="px-3 py-2 bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold uppercase border border-rose-900 transition">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- LIVE COMPLIANCE DASHBOARD BAR -->
+      <div class="bg-[#091A30] border-t-2 border-[#D97706] px-4 sm:px-6 py-3.5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 items-stretch">
+          <div class="bg-[#0F294A] p-3 border border-slate-700 flex flex-col justify-between">
+            <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Total Diperiksa</div>
+            <div id="stat-answered" class="text-xl font-extrabold text-white mt-1 tabular-nums">0 / 0</div>
+          </div>
+          <div class="bg-[#0F294A] p-3 border border-emerald-500/60 flex flex-col justify-between">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Sesuai (OK)</div>
+            <div id="stat-ok" class="text-xl font-extrabold text-emerald-400 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="bg-[#0F294A] p-3 border border-rose-500/60 flex flex-col justify-between">
+            <div class="text-[10px] uppercase tracking-wider text-rose-300 font-bold">Tidak Sesuai (NOK)</div>
+            <div id="stat-nok" class="text-xl font-extrabold text-rose-400 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="bg-[#0F294A] p-3 border border-slate-500/60 flex flex-col justify-between">
+            <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">N/A</div>
+            <div id="stat-na" class="text-xl font-extrabold text-slate-200 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="col-span-2 bg-[#0F294A] p-3 border border-[#D97706] flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] uppercase tracking-wider text-amber-300 font-extrabold">Persentase Skor Kepatuhan K3</span>
+              <span id="stat-percent" class="text-lg font-extrabold text-amber-400 tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 border border-slate-600 overflow-hidden">
+              <div id="stat-bar" class="h-full bg-[#D97706] transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="stat-progress-text" class="text-[11px] text-slate-300 mt-1">0 item OK dari 0 item berlaku (OK + NOK)</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. IDENTITAS DOKUMEN & METADATA INSPEKSI (GRID 12-KOLOM SEIMBANG) -->
+    <section class="panel-section bg-white border-2 border-[#0F294A] p-4 sm:p-6 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0F294A] pb-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 bg-[#0F294A] text-[#D97706] flex items-center justify-center font-extrabold text-sm shrink-0">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold uppercase tracking-wide text-[#0F294A]">1. Identitas Dokumen &amp; Lokasi Inspeksi</h2>
+        </div>
+        <span class="text-xs font-semibold text-slate-600">Inisial &amp; logo perusahaan otomatis sinkron</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+        <!-- Baris 1: Perusahaan (6) | Nomor Dokumen (3) | Tanggal (3) -->
+        <div class="sm:col-span-2 lg:col-span-6">
+          <label for="meta-company" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A] mb-1.5">
+            Nama Perusahaan (SPT Group)
+          </label>
+          <select id="meta-company" onchange="handleCompanyChange(this.value)"
+            class="meta-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-[#0F294A] focus:border-[#0F294A] focus:bg-amber-50/40 outline-none">
+            <option value="PT Sandai Persada Tambang" data-code="SPT">PT Sandai Persada Tambang (Inisial: SPT)</option>
+            <option value="PT Labai Persada Tambang" data-code="LPT">PT Labai Persada Tambang (Inisial: LPT)</option>
+            <option value="PT Sandai Kemakmuran Utama" data-code="SKU">PT Sandai Kemakmuran Utama (Inisial: SKU)</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="meta-docno" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A]">
+              No. Dokumen
+            </label>
+            <button type="button" onclick="regenerateDocNumber(true)" class="no-print text-[10px] font-bold uppercase text-[#D97706] hover:text-[#0F294A] underline">
+              Reset Format
+            </button>
+          </div>
+          <input type="text" id="meta-docno"
+            class="meta-field w-full border-2 border-slate-400 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-mono font-extrabold text-[#0F294A] focus:border-[#0F294A] focus:bg-white outline-none" />
+        </div>
+
+        <div class="lg:col-span-3">
+          <label for="meta-date" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A] mb-1.5">
+            Tanggal Inspeksi
+          </label>
+          <input type="date" id="meta-date" onchange="handleDateChange()"
+            class="meta-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-[#0F294A] outline-none" />
+        </div>
+
+        <!-- Baris 2: Shift (2) | Inspektur (4) | Lokasi / KM / Jetty (3) | Cuaca / Kondisi Lapangan (3) -->
+        <div class="lg:col-span-2">
+          <label for="meta-shift" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A] mb-1.5">
+            Shift
+          </label>
+          <select id="meta-shift"
+            class="meta-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-[#0F294A] outline-none">
+            <option value="Shift 1">Shift 1 (Siang)</option>
+            <option value="Shift 2">Shift 2 (Malam)</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-4">
+          <label for="meta-inspector" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A] mb-1.5">
+            Inspektur / Tim HSE
+          </label>
+          <input type="text" id="meta-inspector" placeholder="Nama Inspektur &amp; Departemen/NIK"
+            class="meta-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
+        </div>
+
+        <div class="lg:col-span-3">
+          <label for="meta-site" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A] mb-1.5">
+            Lokasi / KM / Jetty
+          </label>
+          <input type="text" id="meta-site" placeholder="Contoh: Pit Utara KM 0–12 / Jetty Sandai"
+            class="meta-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
+        </div>
+
+        <div class="lg:col-span-3">
+          <label for="meta-weather" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A] mb-1.5">
+            Cuaca / Kondisi Lapangan
+          </label>
+          <input type="text" id="meta-weather" placeholder="Contoh: Cerah / Berdebu / Hujan Ringan"
+            class="meta-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DROPDOWN PEMILIHAN OBJEK / AREA INSPEKSI (A-E, TONGKANG F, SEMUA A-F) -->
+    <section class="bg-white border-2 border-[#0F294A] p-3.5 sm:p-5 mb-5 sticky top-1 z-30 no-print">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
+        <!-- Dropdown Utama + Prev/Next (8 Kolom) -->
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="select-inspection-target" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A]">
+              <i class="fa-solid fa-list-check mr-1.5 text-[#D97706]"></i>Pilih Objek / Area Inspeksi
+            </label>
+            <span id="active-target-summary" class="text-[11px] font-mono font-bold text-[#0F294A] bg-slate-100 px-2 py-0.5 border border-slate-300">
+              0 / 0 Terjawab &bull; Kepatuhan 0%
+            </span>
+          </div>
+
+          <div class="flex items-stretch gap-2">
+            <button type="button" onclick="stepInspectionTarget(-1)" title="Bagian Sebelumnya"
+              class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-[#0F294A] border-2 border-[#0F294A] flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <select id="select-inspection-target" onchange="handleTargetDropdownChange(this.value)"
+              class="flex-1 min-w-0 w-full border-2 border-[#0F294A] bg-amber-50/50 px-3 py-2.5 text-xs sm:text-sm font-extrabold text-[#0F294A] focus:bg-white outline-none">
+              <option value="hauling">Bagian A: Jalan Tambang (Hauling Road)</option>
+              <option value="front">Bagian B: Area Front Loading</option>
+              <option value="disposal">Bagian C: Area Pembuangan (Disposal)</option>
+              <option value="pond">Bagian D: Kolam Pengendapan (Settling Pond)</option>
+              <option value="jetty">Bagian E: Area Jetty</option>
+              <option value="barge">Bagian F: Form Khusus Inspeksi Tongkang</option>
+              <option value="ALL">Semua Bagian (A - F) — Tinjau &amp; Cetak Lengkap</option>
+            </select>
+
+            <button type="button" onclick="stepInspectionTarget(1)" title="Bagian Berikutnya"
+              class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-[#0F294A] border-2 border-[#0F294A] flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Aksi Cepat Tinjau Semua & Cetak (4 Kolom) -->
+        <div class="lg:col-span-4 flex flex-col sm:flex-row lg:justify-end items-stretch sm:items-center gap-2">
+          <button type="button" id="btn-toggle-all-sections" onclick="toggleAllSectionsView()"
+            class="flex-1 sm:flex-initial px-3 py-2.5 bg-white hover:bg-slate-100 text-[#0F294A] border-2 border-[#0F294A] text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+            <i class="fa-solid fa-layer-group text-[#D97706]"></i>
+            <span id="label-toggle-all">Semua Bagian (A-F)</span>
+          </button>
+
+          <button type="button" onclick="triggerPrintActiveOrAll()"
+            class="flex-1 sm:flex-initial px-3.5 py-2.5 bg-[#0F294A] hover:bg-[#183C6B] text-amber-400 border-2 border-[#0F294A] text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+            <i class="fa-solid fa-print"></i>
+            <span id="label-print-mode-btn">Cetak Bagian Aktif</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Cepat Semua Bagian (A-F) untuk Lompat Cepat -->
+      <div id="quick-target-pills" class="mt-3 pt-3 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-1.5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 3. CHECKLIST AREAS (A - E) & DEDICATED BARGE INSPECTION (F) -->
+    <main id="sections-container" class="print-all-sections space-y-5">
+      <!-- Area Sections A - E Rendered by JS -->
+      <div id="area-sections-wrapper" class="space-y-5"></div>
+
+      <!-- BAGIAN F: FORM KHUSUS INSPEKSI TONGKANG (BARGE INSPECTION) -->
+      <section id="section-barge" class="panel-section bg-white border-2 border-[#0F294A]">
+        <!-- Section F Header -->
+        <div class="bg-[#0F294A] text-white px-4 sm:px-6 py-4 border-b-4 border-[#D97706] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3 min-w-0">
+            <div class="w-10 h-10 bg-[#D97706] text-white flex items-center justify-center font-extrabold text-base shrink-0">
+              F
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-base sm:text-lg font-extrabold uppercase tracking-wide text-white">
+                Bagian F: Form Khusus Inspeksi Tongkang (Barge Inspection)
+              </h2>
+              <p class="text-xs text-slate-300 mt-0.5">
+                Identitas Kapal &amp; Tongkang, Pengukuran Draft Awal (Port/Stbd), 12 Poin Checklist Kelayakan, &amp; Keputusan Laik Muat
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0 no-print">
+            <span id="barge-badge" class="px-2.5 py-1 bg-[#183C6B] border border-[#D97706] text-xs font-mono font-bold text-amber-300">
+              Kepatuhan: 0%
+            </span>
+            <button type="button" onclick="markAllBarge('OK')"
+              class="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold uppercase border border-emerald-900 transition">
+              Semua OK
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-6">
+          <!-- F.1 Identitas Kapal & Tongkang + Draft Awal (Port / Stbd) -->
+          <div class="border-2 border-slate-300 p-4 bg-slate-50/60">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A] border-b-2 border-[#0F294A] pb-2 mb-4">
+              F.1 Identitas Kapal, Tongkang &amp; Pengukuran Draft Awal
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 mb-5">
+              <div class="lg:col-span-4">
+                <label for="barge-name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Nama Tongkang (BG)
+                </label>
+                <input type="text" id="barge-name" placeholder="Contoh: BG. Sandai Jaya 300"
+                  class="barge-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-[#0F294A] outline-none" />
+              </div>
+
+              <div class="lg:col-span-4">
+                <label for="barge-tug" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Nama Tugboat (TB)
+                </label>
+                <input type="text" id="barge-tug" placeholder="Contoh: TB. Labai Perkasa 02"
+                  class="barge-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-[#0F294A] outline-none" />
+              </div>
+
+              <div class="lg:col-span-4">
+                <label for="barge-capacity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Kapasitas / DWT (MT)
+                </label>
+                <input type="text" id="barge-capacity" placeholder="Contoh: 8.000 DWT / MT"
+                  class="barge-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm font-mono text-slate-900 focus:border-[#0F294A] outline-none" />
+              </div>
+
+              <div class="lg:col-span-4">
+                <label for="barge-voyage" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  No. Voyage / Trip
+                </label>
+                <input type="text" id="barge-voyage" placeholder="Contoh: VOY-2026-014 / Trip #4"
+                  class="barge-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm font-mono text-slate-900 focus:border-[#0F294A] outline-none" />
+              </div>
+
+              <div class="lg:col-span-4">
+                <label for="barge-jetty-loc" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Lokasi Jetty / Anchorage
+                </label>
+                <input type="text" id="barge-jetty-loc" placeholder="Contoh: Jetty Sungai Sandai / Anchorage #2"
+                  class="barge-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
+              </div>
+
+              <div class="lg:col-span-4">
+                <label for="barge-master" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Nakhoda / Master
+                </label>
+                <input type="text" id="barge-master" placeholder="Nama lengkap Nakhoda / Master kapal"
+                  class="barge-field w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
+              </div>
+            </div>
+
+            <!-- Pengukuran Draft Awal (Fore Port/Stbd, Midship Port/Stbd, Aft Port/Stbd + Freeboard) -->
+            <div class="border-t-2 border-slate-300 pt-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A]">
+                  Pengukuran Draft Awal (Meter) &mdash; Port (Kiri), Starboard (Kanan) &amp; Freeboard
+                </span>
+                <span class="text-[10px] font-mono font-bold text-slate-500 uppercase">Satuan: Meter (m)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+                <!-- Fore -->
+                <div class="bg-white border-2 border-slate-300 p-3">
+                  <div class="text-xs font-extrabold uppercase text-[#0F294A] mb-2 border-b border-slate-200 pb-1">
+                    Fore (Haluan)
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label for="draft-fore-port" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Fore Port (m)</label>
+                      <input type="text" id="draft-fore-port" placeholder="0.00"
+                        class="barge-field w-full border border-slate-400 px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-[#0F294A] outline-none" />
+                    </div>
+                    <div>
+                      <label for="draft-fore-stbd" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Fore Stbd (m)</label>
+                      <input type="text" id="draft-fore-stbd" placeholder="0.00"
+                        class="barge-field w-full border border-slate-400 px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-[#0F294A] outline-none" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Midship -->
+                <div class="bg-white border-2 border-slate-300 p-3">
+                  <div class="text-xs font-extrabold uppercase text-[#0F294A] mb-2 border-b border-slate-200 pb-1">
+                    Midship (Tengah)
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label for="draft-mid-port" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Midship Port (m)</label>
+                      <input type="text" id="draft-mid-port" placeholder="0.00"
+                        class="barge-field w-full border border-slate-400 px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-[#0F294A] outline-none" />
+                    </div>
+                    <div>
+                      <label for="draft-mid-stbd" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Midship Stbd (m)</label>
+                      <input type="text" id="draft-mid-stbd" placeholder="0.00"
+                        class="barge-field w-full border border-slate-400 px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-[#0F294A] outline-none" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Aft -->
+                <div class="bg-white border-2 border-slate-300 p-3">
+                  <div class="text-xs font-extrabold uppercase text-[#0F294A] mb-2 border-b border-slate-200 pb-1">
+                    Aft (Buritan)
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label for="draft-aft-port" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Aft Port (m)</label>
+                      <input type="text" id="draft-aft-port" placeholder="0.00"
+                        class="barge-field w-full border border-slate-400 px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-[#0F294A] outline-none" />
+                    </div>
+                    <div>
+                      <label for="draft-aft-stbd" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Aft Stbd (m)</label>
+                      <input type="text" id="draft-aft-stbd" placeholder="0.00"
+                        class="barge-field w-full border border-slate-400 px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-[#0F294A] outline-none" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Freeboard Awal -->
+                <div class="bg-white border-2 border-[#0F294A] p-3">
+                  <div class="text-xs font-extrabold uppercase text-[#0F294A] mb-2 border-b border-slate-200 pb-1">
+                    Freeboard Awal
+                  </div>
+                  <div>
+                    <label for="draft-freeboard" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Freeboard (m / cm)</label>
+                    <input type="text" id="draft-freeboard" placeholder="Contoh: 2.45 m"
+                      class="barge-field w-full border border-slate-400 px-2.5 py-1.5 text-xs font-mono font-bold text-[#0F294A] focus:border-[#0F294A] outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- F.2 Checklist Kelayakan Tongkang (12 Poin + Custom Item) -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0F294A] pb-2 mb-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A]">
+                F.2 Checklist Kelayakan Tongkang (12 Poin Pemeriksaan)
+              </h3>
+              <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Kode &bull; Item &amp; Standar Pemeriksaan &bull; Status &bull; Catatan &amp; Tindak Lanjut
+              </span>
+            </div>
+            <div id="barge-checklist-list" class="border-2 border-slate-300 divide-y divide-slate-200">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Add Custom Barge Item -->
+            <div class="mt-3 flex flex-col sm:flex-row gap-2 no-print">
+              <input type="text" id="custom-input-barge"
+                placeholder="Tambah item inspeksi khusus untuk Tongkang..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomBargeItem();}"
+                class="flex-1 border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
+              <button type="button" onclick="addCustomBargeItem()"
+                class="px-4 py-2 bg-[#0F294A] hover:bg-[#183C6B] text-amber-400 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition shrink-0">
+                <i class="fa-solid fa-plus"></i>
+                <span>Tambah Item Tongkang</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- F.3 Keputusan Kelayakan Muat Tongkang -->
+          <div class="border-2 border-[#0F294A] p-4 bg-slate-50">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A] mb-3">
+              F.3 Keputusan Kelayakan Muat Tongkang
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+              <label class="cursor-pointer border-2 p-3 flex items-start gap-2.5 transition" id="barge-dec-card-APPROVED">
+                <input type="radio" name="barge-decision" value="APPROVED" onchange="setBargeDecision('APPROVED')" class="mt-1 accent-emerald-700" />
+                <div>
+                  <div class="text-xs font-extrabold uppercase text-emerald-800">LAIK MUAT (APPROVED)</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">Tongkang memenuhi seluruh persyaratan keselamatan dan siap dimuat.</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer border-2 p-3 flex items-start gap-2.5 transition" id="barge-dec-card-HOLD">
+                <input type="radio" name="barge-decision" value="HOLD" onchange="setBargeDecision('HOLD')" class="mt-1 accent-[#D97706]" />
+                <div>
+                  <div class="text-xs font-extrabold uppercase text-amber-800">TUNDA MUAT / PERBAIKAN DULU (HOLD)</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">Pemuatan ditunda sementara hingga perbaikan temuan selesai diverifikasi.</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer border-2 p-3 flex items-start gap-2.5 transition" id="barge-dec-card-REJECTED">
+                <input type="radio" name="barge-decision" value="REJECTED" onchange="setBargeDecision('REJECTED')" class="mt-1 accent-rose-700" />
+                <div>
+                  <div class="text-xs font-extrabold uppercase text-rose-800">DITOLAK (REJECTED)</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">Tidak layak muat / bahaya kritis; pemuatan dilarang keras.</div>
+                </div>
+              </label>
+            </div>
+
+            <div>
+              <label for="barge-decision-notes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Catatan Khusus Kelayakan Muat Tongkang
+              </label>
+              <input type="text" id="barge-decision-notes" placeholder="Tuliskan catatan khusus, syarat tambahan, atau alasan penundaan/penolakan..."
+                class="barge-field print-hide-empty w-full border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
+            </div>
+          </div>
+
+          <!-- F.4 Dokumentasi Foto Bukti Tongkang -->
+          <div class="border-t-2 border-slate-200 pt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span id="barge-photo-label" class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A]">
+                <i class="fa-solid fa-camera mr-1.5 text-[#D97706]"></i>Foto Dokumentasi Bukti Tongkang (0)
+              </span>
+              <label class="no-print cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 bg-[#0F294A] hover:bg-[#183C6B] text-white text-xs font-bold uppercase tracking-wider transition">
+                <i class="fa-solid fa-upload text-amber-400"></i>
+                <span>Unggah Foto Tongkang</span>
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event, 'barge')" />
+              </label>
+            </div>
+            <div id="barge-photo-gallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. REKAP OTOMATIS TEMUAN NOK & 3 KOLOM TANDA TANGAN DIGITAL -->
+    <section class="bg-white border-2 border-[#0F294A] p-4 sm:p-6 mt-5">
+      <div class="flex items-center gap-2.5 border-b-2 border-[#0F294A] pb-3 mb-4">
+        <span class="w-8 h-8 bg-rose-700 text-white flex items-center justify-center font-extrabold text-sm">
+          <i class="fa-solid fa-file-signature"></i>
+        </span>
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold uppercase tracking-wide text-[#0F294A]">
+            Rekap Otomatis Temuan NOK &amp; Pengesahan Tanda Tangan
+          </h2>
+          <p class="text-xs text-slate-600">Daftar temuan ketidaksesuaian (NOK), catatan lapangan, dan pengesahan 3 pejabat terkait</p>
+        </div>
+      </div>
+
+      <!-- Critical Notes & SWA Flag -->
+      <div class="mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <label for="meta-critical-notes" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A]">
+            Catatan Umum / Rekomendasi Tindak Lanjut
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-1 bg-rose-50 border-2 border-rose-600 text-rose-800 text-xs font-extrabold uppercase cursor-pointer">
+            <input type="checkbox" id="meta-swa" class="meta-field w-4 h-4 accent-rose-700" />
+            <span>Stop Work Authority (SWA) Diterapkan</span>
+          </label>
+        </div>
+        <textarea id="meta-critical-notes" rows="2" placeholder="Tuliskan catatan tambahan atau instruksi keselamatan lapangan..."
+          class="meta-field print-hide-empty w-full border-2 border-slate-400 bg-white p-3 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none"></textarea>
+      </div>
+
+      <!-- Auto-generated NOK Summary -->
+      <div id="nok-summary-box" class="mb-6 bg-rose-50 border-2 border-rose-600 p-4 hidden">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-800 flex items-center gap-2 mb-2">
+          <i class="fa-solid fa-circle-exclamation"></i> Rekap Otomatis Temuan Tidak Sesuai (NOK)
+        </h3>
+        <ul id="nok-summary-list" class="text-xs text-rose-950 space-y-1.5 list-disc pl-5"></ul>
+      </div>
+
+      <!-- 3 Digital Signature Columns -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Signer 1: Dibuat Oleh (Inspektur / HSE) -->
+        <div class="signature-box border-2 border-slate-300 bg-slate-50 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-slate-500">Dibuat Oleh:</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A]">Inspektur / HSE</span>
+            </div>
+            <button type="button" onclick="clearSignature('sig-inspector')" class="no-print text-[11px] font-bold uppercase text-rose-700 hover:underline">
+              Hapus TTD
+            </button>
+          </div>
+          <div class="bg-white border-2 border-dashed border-slate-400 mb-2.5">
+            <canvas id="sig-inspector" class="sig-pad w-full h-32 block"></canvas>
+          </div>
+          <input type="text" id="sig-inspector-name" placeholder="Nama Terang Inspektur / HSE"
+            class="meta-field w-full border-2 border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold mb-2 focus:border-[#0F294A] outline-none" />
+          <input type="text" id="sig-inspector-role" placeholder="Jabatan / NIK"
+            class="meta-field w-full border-2 border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-[#0F294A] outline-none" />
+        </div>
+
+        <!-- Signer 2: Diperiksa Oleh (Pengawas Area / Jetty Master) -->
+        <div class="signature-box border-2 border-slate-300 bg-slate-50 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-slate-500">Diperiksa Oleh:</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A]">Pengawas Area / Jetty Master</span>
+            </div>
+            <button type="button" onclick="clearSignature('sig-jettymaster')" class="no-print text-[11px] font-bold uppercase text-rose-700 hover:underline">
+              Hapus TTD
+            </button>
+          </div>
+          <div class="bg-white border-2 border-dashed border-slate-400 mb-2.5">
+            <canvas id="sig-jettymaster" class="sig-pad w-full h-32 block"></canvas>
+          </div>
+          <input type="text" id="sig-jettymaster-name" placeholder="Nama Pengawas Area / Jetty Master"
+            class="meta-field w-full border-2 border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold mb-2 focus:border-[#0F294A] outline-none" />
+          <input type="text" id="sig-jettymaster-role" placeholder="Jabatan / Departemen"
+            class="meta-field w-full border-2 border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-[#0F294A] outline-none" />
+        </div>
+
+        <!-- Signer 3: Diketahui / Disetujui Oleh (Kepala Teknik Tambang / PJO) -->
+        <div class="signature-box border-2 border-slate-300 bg-slate-50 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-slate-500">Diketahui / Disetujui Oleh:</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A]">Kepala Teknik Tambang / PJO</span>
+            </div>
+            <button type="button" onclick="clearSignature('sig-ktt')" class="no-print text-[11px] font-bold uppercase text-rose-700 hover:underline">
+              Hapus TTD
+            </button>
+          </div>
+          <div class="bg-white border-2 border-dashed border-slate-400 mb-2.5">
+            <canvas id="sig-ktt" class="sig-pad w-full h-32 block"></canvas>
+          </div>
+          <input type="text" id="sig-ktt-name" placeholder="Nama Kepala Teknik Tambang / PJO"
+            class="meta-field w-full border-2 border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold mb-2 focus:border-[#0F294A] outline-none" />
+          <input type="text" id="sig-ktt-role" placeholder="Jabatan (KTT / PJO)"
+            class="meta-field w-full border-2 border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-[#0F294A] outline-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-6 pb-20 sm:pb-6 text-center text-xs text-slate-600 font-medium">
+      <p>FORM INSPEKSI &bull; SPT GROUP (PT Sandai Persada Tambang &bull; PT Labai Persada Tambang &bull; PT Sandai Kemakmuran Utama)</p>
+    </footer>
+  </div>
+
+  <!-- STICKY MOBILE ACTION & COMPLIANCE BAR -->
+  <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0F294A] border-t-2 border-[#D97706] px-3 py-2 flex items-center justify-between gap-2 no-print">
+    <div class="min-w-0">
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 truncate" id="mobile-bar-target">
+        Bagian A: Hauling Road
+      </div>
+      <div class="text-xs font-mono font-extrabold text-white" id="mobile-bar-stats">
+        0% OK &bull; 0 NOK
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" onclick="saveFormManual()" title="Simpan Draf"
+        class="px-2.5 py-2 bg-[#183C6B] text-amber-400 border border-amber-400/60 text-xs font-bold">
+        <i class="fa-solid fa-floppy-disk"></i>
+      </button>
+      <button type="button" onclick="exportCSV()" title="Ekspor CSV"
+        class="px-2.5 py-2 bg-emerald-700 text-white border border-emerald-900 text-xs font-bold">
+        <i class="fa-solid fa-file-csv"></i>
+      </button>
+      <button type="button" onclick="triggerPrintActiveOrAll()"
+        class="px-3 py-2 bg-[#D97706] text-white border border-amber-800 text-xs font-extrabold uppercase flex items-center gap-1">
+        <i class="fa-solid fa-print"></i>
+        <span>Cetak</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI LOGO RESMI GOOGLE DRIVE & ENTITAS SPT GROUP
+    // =========================================================================
+    const GROUP_LOGO_PRIMARY = 'https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT';
+    const GROUP_LOGO_FALLBACK = 'https://lh3.googleusercontent.com/d/1X6AqKlsYYIsEmUWJJfLF8TMPJUUPUURa';
+
+    const COMPANY_CONFIG = {
+      'PT Sandai Persada Tambang': {
+        code: 'SPT',
+        label: 'PT SANDAI PERSADA TAMBANG (SPT)',
+        logo: 'https://lh3.googleusercontent.com/d/1tXbep_7y9pM2OY31j81kcU69glyRC1rA',
+        fallback: GROUP_LOGO_FALLBACK
+      },
+      'PT Labai Persada Tambang': {
+        code: 'LPT',
+        label: 'PT LABAI PERSADA TAMBANG (LPT)',
+        logo: 'https://lh3.googleusercontent.com/d/1wBPTt9ueJomN0CXrbBxShDWq9HvEpqYS',
+        fallback: GROUP_LOGO_FALLBACK
+      },
+      'PT Sandai Kemakmuran Utama': {
+        code: 'SKU',
+        label: 'PT SANDAI KEMAKMURAN UTAMA (SKU)',
+        logo: 'https://lh3.googleusercontent.com/d/1Djk_tlA-ORaeG16GxYxV9zVcoj-z260S',
+        fallback: GROUP_LOGO_FALLBACK
+      }
+    };
+
+    function handleLogoError(imgEl, type) {
+      if (!imgEl || imgEl.dataset.fallbackApplied === 'true') return;
+      imgEl.dataset.fallbackApplied = 'true';
+      imgEl.src = imgEl.dataset.fallback || GROUP_LOGO_FALLBACK;
+      if (type === 'entity') {
+        imgEl.title = 'Logo cadangan SPT Group ditampilkan';
+      }
+    }
+
+    function getCompanyCode(companyName) {
+      return (COMPANY_CONFIG[companyName] && COMPANY_CONFIG[companyName].code) || 'SPT';
+    }
+
+    function formatDateYYYYMMDD(dateStr) {
+      const clean = (dateStr || '').replace(/-/g, '');
+      if (clean.length === 8) return clean;
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}${m}${d}`;
+    }
+
+    function buildAutoDocNumber(companyName, dateStr, seq = '001') {
+      const code = getCompanyCode(companyName);
+      const ymd = formatDateYYYYMMDD(dateStr);
+      return `${code}-INS-${ymd}-${seq}`;
+    }
+
+    function syncCompanyBrandingAndDoc(forceResetDoc = false) {
+      const companySelect = document.getElementById('meta-company');
+      const docInput = document.getElementById('meta-docno');
+      const dateInput = document.getElementById('meta-date');
+      const companyName = companySelect.value || 'PT Sandai Persada Tambang';
+      const cfg = COMPANY_CONFIG[companyName] || COMPANY_CONFIG['PT Sandai Persada Tambang'];
+
+      // Update screen badge & print letterhead company title
+      const entityBadge = document.getElementById('entity-badge');
+      const printCompanyTitle = document.getElementById('print-company-title');
+      if (entityBadge) entityBadge.textContent = cfg.label;
+      if (printCompanyTitle) printCompanyTitle.textContent = companyName;
+
+      // Update both screen entity logo and print entity logo
+      ['header-entity-logo', 'print-entity-logo'].forEach(imgId => {
+        const img = document.getElementById(imgId);
+        if (img) {
+          img.dataset.fallbackApplied = 'false';
+          img.dataset.fallback = cfg.fallback || GROUP_LOGO_FALLBACK;
+          img.alt = `Logo ${companyName}`;
+          img.src = cfg.logo;
+        }
+      });
+
+      // Sync document number prefix & date while preserving custom sequence number
+      const ymd = formatDateYYYYMMDD(dateInput ? dateInput.value : '');
+      const currentDoc = (docInput.value || '').trim();
+      const seqMatch = currentDoc.match(/-(\d+)$/);
+      const seq = seqMatch ? seqMatch[1] : '001';
+
+      if (forceResetDoc || !currentDoc || /^(SPT|LPT|SKU)-INS-\d{8}-\d+$/i.test(currentDoc)) {
+        docInput.value = `${cfg.code}-INS-${ymd}-${seq}`;
+      } else {
+        docInput.value = currentDoc.replace(/^(SPT|LPT|SKU)(?=-|$)/i, cfg.code);
+      }
+
+      const printDocCode = document.getElementById('print-doc-code');
+      if (printDocCode) printDocCode.textContent = docInput.value;
+
+      appState.meta['meta-company'] = companyName;
+      appState.meta['meta-docno'] = docInput.value;
+    }
+
+    function handleCompanyChange(newCompany) {
+      appState.meta['meta-company'] = newCompany;
+      syncCompanyBrandingAndDoc(false);
+      saveToStorage();
+      showToast(`Perusahaan diubah ke ${newCompany} (${getCompanyCode(newCompany)}).`, 'info');
+    }
+
+    function handleDateChange() {
+      const dateVal = document.getElementById('meta-date').value;
+      appState.meta['meta-date'] = dateVal;
+      syncCompanyBrandingAndDoc(false);
+      saveToStorage();
+    }
+
+    function regenerateDocNumber(notify = false) {
+      const companyName = document.getElementById('meta-company').value;
+      const dateVal = document.getElementById('meta-date').value;
+      const newDoc = buildAutoDocNumber(companyName, dateVal, '001');
+      document.getElementById('meta-docno').value = newDoc;
+      appState.meta['meta-docno'] = newDoc;
+      const printDocCode = document.getElementById('print-doc-code');
+      if (printDocCode) printDocCode.textContent = newDoc;
+      saveToStorage();
+      if (notify) showToast(`Nomor dokumen direset ke ${newDoc}`, 'success');
+    }
+
+    // =========================================================================
+    // DATA MASTER CHECKLIST (BAGIAN A - E) & INSPEKSI TONGKANG (BAGIAN F - 12 POIN)
+    // =========================================================================
+    const DEFAULT_AREA_SECTIONS = [
+      {
+        id: 'hauling',
+        code: 'A',
+        title: 'Bagian A: Jalan Tambang (Hauling Road)',
+        shortTitle: 'A. Hauling Road',
+        icon: 'fa-road',
+        description: 'Lebar jalan angkut, safety berm, rambu lalu lintas, pengendalian debu, drainase, jarak pandang, dan delineator reflektif.',
+        items: [
+          { id: 'hr-1', text: 'Lebar jalan hauling memenuhi standar keselamatan (minimal 3.5x lebar unit terbesar untuk jalur dua arah).' },
+          { id: 'hr-2', text: 'Tanggul pengaman (safety berm) terpasang di tepi jalan dengan ketinggian minimal 1/2 tinggi ban terbesar.' },
+          { id: 'hr-3', text: 'Rambu lalu lintas, petunjuk arah, dan batas kecepatan terpasang lengkap, jelas, dan tidak terhalang.' },
+          { id: 'hr-4', text: 'Kondisi permukaan jalan rata/padat serta pengendalian debu (penyiraman water truck) berjalan efektif tanpa licin.' },
+          { id: 'hr-5', text: 'Saluran drainase dan gorong-gorong (culvert) di sepanjang jalan bersih dan mengalir lancar.' },
+          { id: 'hr-6', text: 'Jarak pandang pada area tikungan dan persimpangan bebas hambatan vegetasi maupun tumpukan material.' },
+          { id: 'hr-7', text: 'Pencahayaan jalan dan patok pembatas (delineator reflektif) terpasang dan berfungsi baik.' }
+        ]
+      },
+      {
+        id: 'front',
+        code: 'B',
+        title: 'Bagian B: Area Front Loading',
+        shortTitle: 'B. Front Loading',
+        icon: 'fa-snowplow',
+        description: 'Kestabilan jenjang, area manuver loading point, posisi excavator, komunikasi klakson, dewatering, dan pengawas lapangan.',
+        items: [
+          { id: 'fl-1', text: 'Kestabilan & tinggi jenjang (bench height) sesuai desain teknis serta tidak ada overhang / batuan menggantung.' },
+          { id: 'fl-2', text: 'Lebar area manuver loading point mencukupi untuk pergerakan aman excavator dan antrean dump truck.' },
+          { id: 'fl-3', text: 'Posisi dan landasan kerja excavator dalam kondisi rata, padat, stabil, dan aman dari amblas.' },
+          { id: 'fl-4', text: 'Komunikasi radio dan kode klakson antara operator excavator dan dump truck berjalan jelas & dipatuhi.' },
+          { id: 'fl-5', text: 'Pengendalian air / sump pit dan pompa dewatering berfungsi baik menjaga lantai front tetap kering.' },
+          { id: 'fl-6', text: 'Rambu batas aman area kerja terpasang dan pengawas lapangan (foreman/supervisor) aktif mengawasi.' }
+        ]
+      },
+      {
+        id: 'disposal',
+        code: 'C',
+        title: 'Bagian C: Area Pembuangan (Disposal)',
+        shortTitle: 'C. Disposal',
+        icon: 'fa-mound',
+        description: 'Dumping berm, kestabilan lereng disposal, penerangan malam, spotter dumping, jarak aman mundur, dan drainase.',
+        items: [
+          { id: 'dp-1', text: 'Tanggul pengaman tepi dumping (dumping berm) tersedia kokoh dengan tinggi minimal 1/2 tinggi ban terbesar.' },
+          { id: 'dp-2', text: 'Kemiringan dan kestabilan lereng disposal terpantau aman (tidak ditemukan retakan tanah maupun amblas).' },
+          { id: 'dp-3', text: 'Penerangan area disposal dan patok pembatas malam hari terpasang terang dan memadai.' },
+          { id: 'dp-4', text: 'Kehadiran dan kelengkapan APD spotter / pengawas dumping (rompi reflektif, lampu isyarat, radio komunikasi).' },
+          { id: 'dp-5', text: 'Jarak aman antar unit dump truck saat manuver mundur dan penumpahan material terjaga tertib.' },
+          { id: 'dp-6', text: 'Sistem drainase permukaan dan alur pembuangan air di area disposal terarah dengan baik.' }
+        ]
+      },
+      {
+        id: 'pond',
+        code: 'D',
+        title: 'Bagian D: Kolam Pengendapan (Settling Pond)',
+        shortTitle: 'D. Settling Pond',
+        icon: 'fa-water',
+        description: 'Kekokohan tanggul & spillway, ketinggian sedimen, koagulan & baku mutu outlet (pH & TSS), pagar/life buoy, dan akses perawatan.',
+        items: [
+          { id: 'sp-1', text: 'Tanggul/dinding kolam dan saluran pelimpah (spillway) kokoh, tidak ada rembesan air maupun erosi kritis.' },
+          { id: 'sp-2', text: 'Ketinggian sedimen / lumpur dalam kompartemen masih dalam batas aman kapasitas tampung kolam.' },
+          { id: 'sp-3', text: 'Aplikasi kapur / tawas / koagulan berjalan sesuai dosis dan kualitas air outlet (pH & TSS) memenuhi baku mutu.' },
+          { id: 'sp-4', text: 'Pagar pengaman keliling kolam dan rambu peringatan bahaya tenggelam terpasang jelas.' },
+          { id: 'sp-5', text: 'Pelampung keselamatan (life buoy) lengkap dengan tali lempar tersedia di titik strategis tepi kolam.' },
+          { id: 'sp-6', text: 'Akses jalan perawatan dan area pengerukan lumpur (dredging/excavation) aman untuk alat berat.' }
+        ]
+      },
+      {
+        id: 'jetty',
+        code: 'E',
+        title: 'Bagian E: Area Jetty',
+        shortTitle: 'E. Area Jetty',
+        icon: 'fa-ship',
+        description: 'Struktur dermaga, kebersihan apron & pencegahan pencemaran sungai, conveyor/chute, penerangan/SBNP, tanggap darurat, dan lalu lintas.',
+        items: [
+          { id: 'jt-1', text: 'Kondisi struktur dermaga, fender, bollard, dan tali tambat (mooring line) kokoh serta laik operasi.' },
+          { id: 'jt-2', text: 'Apron dermaga bersih dari tumpahan bauksit dan langkah pencegahan pencemaran air sungai berjalan baik.' },
+          { id: 'jt-3', text: 'Sistem conveyor / loading chute dan pengendalian debu (dust suppression) berfungsi normal dan aman.' },
+          { id: 'jt-4', text: 'Lampu penerangan area dermaga dan Sarana Bantu Navigasi Pelayaran (SBNP) menyala dengan baik.' },
+          { id: 'jt-5', text: 'Peralatan tanggap darurat perairan (life jacket, life buoy, oil boom / spill kit) tersedia lengkap dan siap pakai.' },
+          { id: 'jt-6', text: 'Pengaturan lalu lintas unit hauling dan alat berat di area stockpile & jetty berjalan tertib dan aman.' }
+        ]
+      }
+    ];
+
+    const DEFAULT_BARGE_ITEMS = [
+      { id: 'bg-1', text: 'Sertifikat dan dokumen kelayakan kapal / tongkang masih berlaku dan tersedia di atas kapal.' },
+      { id: 'bg-2', text: 'Kondisi lambung (hull) dan dek utama tongkang bebas dari keretakan, deformasi berat, maupun kebocoran.' },
+      { id: 'bg-3', text: 'Sideboard / coaming ruang muat (cargo hold) dalam kondisi kokoh dan layak menahan muatan bauksit.' },
+      { id: 'bg-4', text: 'Lubang palka / manhole kompartemen kedap air, gasket baik, dan tertutup rapat terkunci.' },
+      { id: 'bg-5', text: 'Sistem pompa bilga (bilge pump) dan pengeringan tangki berfungsi normal.' },
+      { id: 'bg-6', text: 'Tali tambat (mooring ropes) dan bolder (bollard) pada tongkang dalam kondisi baik dan terikat aman.' },
+      { id: 'bg-7', text: 'Tangga akses (gangway) terpasang kokoh dengan pegangan tangan (handrail) dan jaring pengaman (safety net).' },
+      { id: 'bg-8', text: 'Penerangan dek dan lampu navigasi tongkang menyala lengkap sesuai ketentuan pelayaran.' },
+      { id: 'bg-9', text: 'Alat keselamatan kru (life jacket, life raft, life buoy, dan APAR) tersedia lengkap dan laik pakai.' },
+      { id: 'bg-10', text: 'Ruang muat bebas dari sisa muatan sebelumnya, kontaminan, maupun genangan air berlebih.' },
+      { id: 'bg-11', text: 'Kesiapan pola pemuatan (loading sequence) telah disepakati untuk menjaga stabilitas dan trim tongkang.' },
+      { id: 'bg-12', text: 'Komunikasi radio VHF dua arah antara Jetty Master dan Tugboat / Tongkang terhubung jernih dan aktif.' }
+    ];
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    const STORAGE_KEY = 'spt_group_form_inspeksi_v2';
+
+    let appState = {
+      activeTab: 'hauling',
+      viewMode: 'tab',
+      meta: {
+        'meta-company': 'PT Sandai Persada Tambang',
+        'meta-docno': '',
+        'meta-date': '',
+        'meta-shift': 'Shift 1',
+        'meta-site': '',
+        'meta-inspector': '',
+        'meta-dept': '',
+        'meta-weather': '',
+        'meta-swa': false,
+        'meta-critical-notes': '',
+        'sig-inspector-name': '',
+        'sig-inspector-role': '',
+        'sig-jettymaster-name': '',
+        'sig-jettymaster-role': '',
+        'sig-ktt-name': '',
+        'sig-ktt-role': ''
+      },
+      areaSections: JSON.parse(JSON.stringify(DEFAULT_AREA_SECTIONS)),
+      bargeItems: JSON.parse(JSON.stringify(DEFAULT_BARGE_ITEMS)),
+      bargeInfo: {
+        'barge-name': '',
+        'barge-tug': '',
+        'barge-capacity': '',
+        'barge-voyage': '',
+        'barge-jetty-loc': '',
+        'barge-master': '',
+        'draft-fore-port': '',
+        'draft-fore-stbd': '',
+        'draft-mid-port': '',
+        'draft-mid-stbd': '',
+        'draft-aft-port': '',
+        'draft-aft-stbd': '',
+        'draft-freeboard': '',
+        'barge-decision': '',
+        'barge-decision-notes': ''
+      },
+      responses: {},
+      photos: {},
+      signatures: {
+        'sig-inspector': null,
+        'sig-jettymaster': null,
+        'sig-ktt': null
+      }
+    };
+
+    // =========================================================================
+    // INISIALISASI HALAMAN
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      setDefaultDate();
+      bindMetaInputs();
+      bindBargeInputs();
+      syncCompanyBrandingAndDoc(false);
+      updatePrintSiteSubtitle();
+      syncTargetControls();
+      renderQuickTargetPills();
+      renderAreaSections();
+      renderBargeChecklist();
+      renderBargeDecisionState();
+      renderBargePhotos();
+      updateSectionVisibility();
+      initSignaturePads();
+      updateDashboardStats();
+    });
+
+    function setDefaultDate() {
+      const dateEl = document.getElementById('meta-date');
+      if (!dateEl.value) {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        dateEl.value = `${yyyy}-${mm}-${dd}`;
+        appState.meta['meta-date'] = dateEl.value;
+      }
+    }
+
+    function updatePrintSiteSubtitle() {
+      const sub = document.getElementById('print-site-sub');
+      if (!sub) return;
+      const site = (appState.meta['meta-site'] || '').trim();
+      const date = (appState.meta['meta-date'] || '').trim();
+      const shift = (appState.meta['meta-shift'] || '').trim();
+      const parts = [];
+      if (site) parts.push(`Lokasi: ${site}`);
+      if (date) parts.push(`Tanggal: ${date}`);
+      if (shift) parts.push(shift);
+      sub.textContent = parts.length > 0
+        ? parts.join(' | ')
+        : 'Sistem Manajemen Keselamatan Pertambangan & Operasional';
+    }
+
+    // =========================================================================
+    // NAVIGASI DROPDOWN OBJEK / AREA INSPEKSI & TAMPILAN ADAPTIF
+    // =========================================================================
+    const TARGET_SEQUENCE = ['hauling', 'front', 'disposal', 'pond', 'jetty', 'barge', 'ALL'];
+
+    const TARGET_LABELS = {
+      hauling: 'Bagian A: Jalan Tambang (Hauling Road)',
+      front: 'Bagian B: Area Front Loading',
+      disposal: 'Bagian C: Area Pembuangan (Disposal)',
+      pond: 'Bagian D: Kolam Pengendapan (Settling Pond)',
+      jetty: 'Bagian E: Area Jetty',
+      barge: 'Bagian F: Form Khusus Inspeksi Tongkang',
+      ALL: 'Semua Bagian (A - F)'
+    };
+
+    function getCurrentSelectionValue() {
+      return appState.viewMode === 'all' ? 'ALL' : appState.activeTab;
+    }
+
+    function handleTargetDropdownChange(val) {
+      if (val === 'ALL') {
+        appState.viewMode = 'all';
+      } else {
+        appState.viewMode = 'tab';
+        appState.activeTab = val;
+      }
+      syncTargetControls();
+      renderQuickTargetPills();
+      updateSectionVisibility();
+      saveToStorage();
+    }
+
+    function selectTab(tabId) {
+      if (tabId === 'ALL') {
+        appState.viewMode = 'all';
+      } else {
+        appState.viewMode = 'tab';
+        appState.activeTab = tabId;
+      }
+      syncTargetControls();
+      renderQuickTargetPills();
+      updateSectionVisibility();
+      saveToStorage();
+    }
+
+    function toggleAllSectionsView() {
+      if (appState.viewMode === 'all') {
+        appState.viewMode = 'tab';
+      } else {
+        appState.viewMode = 'all';
+      }
+      syncTargetControls();
+      renderQuickTargetPills();
+      updateSectionVisibility();
+      saveToStorage();
+    }
+
+    function stepInspectionTarget(delta) {
+      const currentVal = getCurrentSelectionValue();
+      const idx = TARGET_SEQUENCE.indexOf(currentVal);
+      const nextIdx = (idx + delta + TARGET_SEQUENCE.length) % TARGET_SEQUENCE.length;
+      handleTargetDropdownChange(TARGET_SEQUENCE[nextIdx]);
+    }
+
+    function syncTargetControls() {
+      const selectEl = document.getElementById('select-inspection-target');
+      const labelToggleAll = document.getElementById('label-toggle-all');
+      const labelPrintBtn = document.getElementById('label-print-mode-btn');
+      const mobileTargetEl = document.getElementById('mobile-bar-target');
+      const currentVal = getCurrentSelectionValue();
+
+      if (selectEl) selectEl.value = currentVal;
+
+      if (labelToggleAll) {
+        labelToggleAll.textContent = appState.viewMode === 'all'
+          ? 'Mode Fokus Satu Bagian'
+          : 'Tampilkan Semua Bagian (A-F)';
+      }
+
+      if (labelPrintBtn) {
+        labelPrintBtn.textContent = appState.viewMode === 'all'
+          ? 'Cetak Semua (A-F)'
+          : 'Cetak Bagian Aktif';
+      }
+
+      if (mobileTargetEl) {
+        mobileTargetEl.textContent = TARGET_LABELS[currentVal] || 'FORM INSPEKSI';
+      }
+    }
+
+    function renderQuickTargetPills() {
+      const container = document.getElementById('quick-target-pills');
+      if (!container) return;
+
+      const pills = [
+        ...appState.areaSections.map(sec => ({
+          id: sec.id,
+          label: sec.shortTitle,
+          icon: sec.icon,
+          stats: getSectionStats(sec.items)
+        })),
+        {
+          id: 'barge',
+          label: 'F. Tongkang',
+          icon: 'fa-anchor',
+          stats: getSectionStats(appState.bargeItems)
+        },
+        {
+          id: 'ALL',
+          label: 'Semua (A-F)',
+          icon: 'fa-border-all',
+          stats: getSectionStats([
+            ...appState.areaSections.flatMap(s => s.items),
+            ...appState.bargeItems
+          ])
+        }
+      ];
+
+      const activeId = getCurrentSelectionValue();
+
+      container.innerHTML = pills.map(p => {
+        const isSelected = activeId === p.id;
+        const badgeStyle = p.stats.nok > 0
+          ? 'bg-rose-600 text-white'
+          : (p.stats.answered === p.stats.total && p.stats.total > 0
+              ? 'bg-emerald-600 text-white'
+              : 'bg-slate-200 text-slate-800');
+
+        return `
+          <button type="button" onclick="selectTab('${p.id}')"
+            class="flex items-center justify-between gap-1.5 px-2.5 py-2 text-[11px] font-extrabold uppercase tracking-tight border-2 transition text-left ${
+              isSelected
+                ? 'bg-[#0F294A] text-amber-400 border-[#0F294A]'
+                : 'bg-slate-50 text-[#0F294A] border-slate-300 hover:border-[#0F294A] hover:bg-amber-50/40'
+            }">
+            <span class="truncate"><i class="fa-solid ${p.icon} mr-1"></i>${p.label}</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-mono font-extrabold shrink-0 ${badgeStyle}">
+              ${p.stats.answered}/${p.stats.total}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function triggerPrintActiveOrAll() {
+      triggerPrint(appState.viewMode === 'all' ? 'all' : 'active');
+    }
+
+    function updateSectionVisibility() {
+      const allIds = [...appState.areaSections.map(s => s.id), 'barge'];
+      allIds.forEach(id => {
+        const el = document.getElementById(`section-${id}`);
+        if (!el) return;
+        if (appState.viewMode === 'all' || appState.activeTab === id) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    // =========================================================================
+    // RENDER CHECKLIST AREA TAMBANG (BAGIAN A - E)
+    // =========================================================================
+    function renderAreaSections() {
+      const wrapper = document.getElementById('area-sections-wrapper');
+      wrapper.innerHTML = appState.areaSections.map((sec, idx) => {
+        const stats = getSectionStats(sec.items);
+        const photos = appState.photos[sec.id] || [];
+
+        return `
+          <section id="section-${sec.id}" class="panel-section bg-white border-2 border-[#0F294A]">
+            <!-- Section Header -->
+            <div class="bg-[#0F294A] text-white px-4 sm:px-6 py-3.5 border-b-4 border-[#D97706] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3">
+                <div class="w-9 h-9 bg-[#D97706] text-white flex items-center justify-center font-extrabold text-base shrink-0">
+                  ${sec.code}
+                </div>
+                <div>
+                  <h2 class="text-base sm:text-lg font-extrabold uppercase tracking-wide text-white">${sec.title}</h2>
+                  <p class="text-xs text-slate-300 mt-0.5">${sec.description}</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <span class="px-2.5 py-1 bg-[#183C6B] border border-[#D97706] text-xs font-mono font-bold text-amber-300">
+                  Kepatuhan: ${stats.compliance}%
+                </span>
+                <button type="button" onclick="markAllInArea('${sec.id}', 'OK')"
+                  class="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold uppercase border border-emerald-900 transition">
+                  Semua OK
+                </button>
+              </div>
+            </div>
+
+            <!-- Checklist Items -->
+            <div class="divide-y divide-slate-200">
+              ${sec.items.map((item, iIdx) => renderItemRow(sec.code, item, iIdx, 'area', sec.id)).join('')}
+            </div>
+
+            <!-- Custom Item & Photo Evidence -->
+            <div class="bg-slate-50 border-t-2 border-slate-300 p-4 sm:p-5 space-y-5">
+              <!-- Add Custom Item -->
+              <div class="flex flex-col sm:flex-row gap-2 no-print">
+                <input type="text" id="custom-input-${sec.id}"
+                  placeholder="Tambah item inspeksi custom untuk ${sec.title}..."
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomItem('${sec.id}');}"
+                  class="flex-1 border-2 border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
+                <button type="button" onclick="addCustomItem('${sec.id}')"
+                  class="px-4 py-2 bg-[#0F294A] hover:bg-[#183C6B] text-amber-400 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition shrink-0">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Tambah Item</span>
+                </button>
+              </div>
+
+              <!-- Photo Evidence -->
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A]">
+                    <i class="fa-solid fa-camera mr-1.5 text-[#D97706]"></i>Foto Dokumentasi Bukti Lapangan (${photos.length})
+                  </span>
+                  <label class="no-print cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 bg-white hover:bg-amber-50 text-[#0F294A] border-2 border-[#0F294A] text-xs font-bold uppercase tracking-wider transition">
+                    <i class="fa-solid fa-upload text-[#D97706]"></i>
+                    <span>Unggah Foto</span>
+                    <input type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event, '${sec.id}')" />
+                  </label>
+                </div>
+
+                ${photos.length > 0 ? `
+                  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    ${photos.map(p => `
+                      <div class="relative border-2 border-slate-300 bg-white">
+                        <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover block" />
+                        <div class="p-1.5 text-[11px] font-medium text-slate-700 truncate border-t border-slate-200">${escapeHtml(p.name)}</div>
+                        <button type="button" onclick="removePhoto('${sec.id}', '${p.id}')" title="Hapus Foto"
+                          class="no-print absolute top-1 right-1 w-7 h-7 bg-rose-700 hover:bg-rose-800 text-white text-xs flex items-center justify-center">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `
+                  <p class="text-xs text-slate-500 italic no-print">Belum ada foto dokumentasi dilampirkan pada bagian ini.</p>
+                `}
+              </div>
+
+              <!-- Step Navigation in Focused Single-Section Mode -->
+              ${appState.viewMode === 'tab' ? `
+                <div class="flex items-center justify-between pt-3 border-t border-slate-300 no-print">
+                  ${idx > 0 ? `
+                    <button type="button" onclick="selectTab('${appState.areaSections[idx - 1].id}')"
+                      class="px-3.5 py-2 bg-white hover:bg-slate-100 text-[#0F294A] border-2 border-[#0F294A] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition">
+                      <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                    </button>
+                  ` : `<div></div>`}
+                  <button type="button" onclick="selectTab('${idx < appState.areaSections.length - 1 ? appState.areaSections[idx + 1].id : 'barge'}')"
+                    class="px-3.5 py-2 bg-[#0F294A] hover:bg-[#183C6B] text-amber-400 border-2 border-[#0F294A] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition">
+                    <span>${idx < appState.areaSections.length - 1 ? 'Bagian Berikutnya' : 'Ke Bagian F (Tongkang)'}</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // RENDER CHECKLIST TONGKANG (BAGIAN F.2)
+    // =========================================================================
+    function renderBargeChecklist() {
+      const container = document.getElementById('barge-checklist-list');
+      const stats = getSectionStats(appState.bargeItems);
+      const badge = document.getElementById('barge-badge');
+      if (badge) badge.textContent = `Kepatuhan: ${stats.compliance}%`;
+
+      container.innerHTML = appState.bargeItems
+        .map((item, idx) => renderItemRow('F', item, idx, 'barge', 'barge'))
+        .join('');
+    }
+
+    function renderItemRow(prefixCode, item, idx, scope, scopeId) {
+      const resp = appState.responses[item.id] || { status: '', finding: '', action: '', pic: '' };
+      const rowBg = resp.status === 'NOK'
+        ? 'bg-rose-50/75'
+        : (resp.status === 'OK' ? 'bg-emerald-50/30' : 'bg-white');
+
+      return `
+        <div class="${scope === 'barge' ? 'barge-row' : 'checklist-row'} p-4 transition-colors ${rowBg}">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+            <!-- Kolom 1: Kode & Item Pemeriksaan (7 Kolom Desktop) -->
+            <div class="lg:col-span-7 flex items-start gap-3 min-w-0">
+              <span class="inline-flex items-center justify-center w-8 h-7 bg-[#0F294A] text-amber-400 font-mono font-extrabold text-xs shrink-0 mt-0.5">
+                ${prefixCode}.${idx + 1}
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">${escapeHtml(item.text)}</p>
+                ${item.isCustom ? `
+                  <div class="mt-1.5 flex items-center gap-2 no-print">
+                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-amber-300 text-[#0F294A]">Item Tambahan</span>
+                    <button type="button" onclick="deleteCustomItem('${scopeId}', '${item.id}')" class="text-xs font-bold text-rose-700 hover:underline">
+                      Hapus
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Kolom 2: Pilihan Status OK / NOK / N/A (5 Kolom Desktop) -->
+            <div class="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-1.5 shrink-0">
+              ${renderStatusButton(item.id, 'OK', 'SESUAI (OK)', resp.status === 'OK', 'emerald')}
+              ${renderStatusButton(item.id, 'NOK', 'TIDAK SESUAI (NOK)', resp.status === 'NOK', 'rose')}
+              ${renderStatusButton(item.id, 'NA', 'N/A', resp.status === 'NA', 'slate')}
+            </div>
+          </div>
+
+          <!-- Kolom 3: Catatan / Tindakan Korektif Seimbang (12 Kolom) -->
+          <div class="mt-3 lg:pl-11 grid grid-cols-1 md:grid-cols-12 gap-2.5">
+            <div class="md:col-span-5">
+              <input type="text"
+                value="${escapeHtml(resp.finding)}"
+                oninput="updateItemField('${item.id}', 'finding', this.value)"
+                placeholder="${resp.status === 'NOK' ? 'Wajib isi keterangan temuan ketidaksesuaian (NOK)...' : 'Catatan temuan / kondisi lapangan...'}"
+                class="print-hide-empty w-full border ${resp.status === 'NOK' && !resp.finding ? 'border-rose-600 bg-rose-50' : 'border-slate-300 bg-slate-50'} px-2.5 py-1.5 text-xs text-slate-900 focus:bg-white focus:border-[#0F294A] outline-none" />
+            </div>
+            <div class="md:col-span-4">
+              <input type="text"
+                value="${escapeHtml(resp.action)}"
+                oninput="updateItemField('${item.id}', 'action', this.value)"
+                placeholder="Tindakan korektif / perbaikan..."
+                class="print-hide-empty w-full border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:bg-white focus:border-[#0F294A] outline-none" />
+            </div>
+            <div class="md:col-span-3">
+              <input type="text"
+                value="${escapeHtml(resp.pic)}"
+                oninput="updateItemField('${item.id}', 'pic', this.value)"
+                placeholder="PIC & Due Date"
+                class="print-hide-empty w-full border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:bg-white focus:border-[#0F294A] outline-none" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStatusButton(itemId, value, label, checked, color) {
+      const palette = {
+        emerald: checked
+          ? 'bg-emerald-700 text-white border-emerald-900'
+          : 'bg-white text-slate-800 border-slate-400 hover:bg-emerald-50 hover:border-emerald-700',
+        rose: checked
+          ? 'bg-rose-700 text-white border-rose-900'
+          : 'bg-white text-slate-800 border-slate-400 hover:bg-rose-50 hover:border-rose-700',
+        slate: checked
+          ? 'bg-slate-800 text-white border-slate-950'
+          : 'bg-white text-slate-800 border-slate-400 hover:bg-slate-100 hover:border-slate-800'
+      };
+
+      return `
+        <label class="cursor-pointer select-none inline-flex items-center gap-1 px-2.5 py-1.5 border-2 text-[11px] font-extrabold uppercase tracking-wider transition ${palette[color]}">
+          <input type="radio" name="status-${itemId}" value="${value}" ${checked ? 'checked' : ''}
+            onchange="updateItemStatus('${itemId}', '${value}')" class="sr-only" />
+          <span>${label}</span>
+        </label>
+      `;
+    }
+
+    // =========================================================================
+    // UPDATE NILAI, ITEM CUSTOM & KEPUTUSAN TONGKANG
+    // =========================================================================
+    function updateItemStatus(itemId, status) {
+      if (!appState.responses[itemId]) {
+        appState.responses[itemId] = { status: '', finding: '', action: '', pic: '' };
+      }
+      appState.responses[itemId].status = status;
+      renderAreaSections();
+      renderBargeChecklist();
+      updateSectionVisibility();
+      renderQuickTargetPills();
+      updateDashboardStats();
+      saveToStorage();
+    }
+
+    function updateItemField(itemId, field, value) {
+      if (!appState.responses[itemId]) {
+        appState.responses[itemId] = { status: '', finding: '', action: '', pic: '' };
+      }
+      appState.responses[itemId][field] = value;
+      updateNokSummary();
+      saveToStorage();
+    }
+
+    function markAllInArea(sectionId, status) {
+      const sec = appState.areaSections.find(s => s.id === sectionId);
+      if (!sec) return;
+      sec.items.forEach(item => {
+        if (!appState.responses[item.id]) {
+          appState.responses[item.id] = { status: '', finding: '', action: '', pic: '' };
+        }
+        appState.responses[item.id].status = status;
+      });
+      renderAreaSections();
+      updateSectionVisibility();
+      renderQuickTargetPills();
+      updateDashboardStats();
+      saveToStorage();
+      showToast(`Seluruh item pada ${sec.title} ditandai SESUAI (${status}).`, 'success');
+    }
+
+    function markAllBarge(status) {
+      appState.bargeItems.forEach(item => {
+        if (!appState.responses[item.id]) {
+          appState.responses[item.id] = { status: '', finding: '', action: '', pic: '' };
+        }
+        appState.responses[item.id].status = status;
+      });
+      renderBargeChecklist();
+      renderQuickTargetPills();
+      updateDashboardStats();
+      saveToStorage();
+      showToast(`Seluruh 12+ item Inspeksi Tongkang ditandai SESUAI (${status}).`, 'success');
+    }
+
+    function addCustomItem(sectionId) {
+      const input = document.getElementById(`custom-input-${sectionId}`);
+      const text = (input ? input.value : '').trim();
+      if (!text) {
+        showToast('Masukkan teks item inspeksi custom terlebih dahulu.', 'warning');
+        return;
+      }
+      const sec = appState.areaSections.find(s => s.id === sectionId);
+      if (!sec) return;
+      sec.items.push({
+        id: `${sectionId}-custom-${Date.now()}`,
+        text,
+        isCustom: true
+      });
+      input.value = '';
+      renderAreaSections();
+      updateSectionVisibility();
+      renderQuickTargetPills();
+      updateDashboardStats();
+      saveToStorage();
+      showToast('Item inspeksi baru ditambahkan.', 'success');
+    }
+
+    function addCustomBargeItem() {
+      const input = document.getElementById('custom-input-barge');
+      const text = (input ? input.value : '').trim();
+      if (!text) {
+        showToast('Masukkan teks item inspeksi tongkang terlebih dahulu.', 'warning');
+        return;
+      }
+      appState.bargeItems.push({
+        id: `bg-custom-${Date.now()}`,
+        text,
+        isCustom: true
+      });
+      input.value = '';
+      renderBargeChecklist();
+      renderQuickTargetPills();
+      updateDashboardStats();
+      saveToStorage();
+      showToast('Item inspeksi tongkang ditambahkan.', 'success');
+    }
+
+    function deleteCustomItem(scopeId, itemId) {
+      if (scopeId === 'barge') {
+        appState.bargeItems = appState.bargeItems.filter(i => i.id !== itemId);
+        delete appState.responses[itemId];
+        renderBargeChecklist();
+      } else {
+        const sec = appState.areaSections.find(s => s.id === scopeId);
+        if (!sec) return;
+        sec.items = sec.items.filter(i => i.id !== itemId);
+        delete appState.responses[itemId];
+        renderAreaSections();
+        updateSectionVisibility();
+      }
+      renderQuickTargetPills();
+      updateDashboardStats();
+      saveToStorage();
+      showToast('Item tambahan dihapus.', 'info');
+    }
+
+    function setBargeDecision(decisionValue) {
+      appState.bargeInfo['barge-decision'] = decisionValue;
+      renderBargeDecisionState();
+      saveToStorage();
+    }
+
+    function renderBargeDecisionState() {
+      const current = appState.bargeInfo['barge-decision'] || '';
+      const options = [
+        { key: 'APPROVED', activeClass: 'border-emerald-700 bg-emerald-50' },
+        { key: 'HOLD', activeClass: 'border-[#D97706] bg-amber-50' },
+        { key: 'REJECTED', activeClass: 'border-rose-700 bg-rose-50' }
+      ];
+
+      options.forEach(opt => {
+        const card = document.getElementById(`barge-dec-card-${opt.key}`);
+        const radio = card ? card.querySelector('input[type="radio"]') : null;
+        const isSelected = current === opt.key;
+        if (radio) radio.checked = isSelected;
+        if (card) {
+          card.className = `cursor-pointer border-2 p-3 flex items-start gap-2.5 transition ${
+            isSelected ? opt.activeClass : 'border-slate-300 bg-white hover:border-slate-500'
+          }`;
+        }
+      });
+    }
+
+    // =========================================================================
+    // UNGGAH & KOMPRESI FOTO DOKUMENTASI
+    // =========================================================================
+    function handlePhotoUpload(event, sectionId) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      if (!appState.photos[sectionId]) appState.photos[sectionId] = [];
+
+      files.forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          compressImage(e.target.result, 900, 0.75, (compressedUrl) => {
+            appState.photos[sectionId].push({
+              id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              name: file.name,
+              dataUrl: compressedUrl
+            });
+            if (sectionId === 'barge') {
+              renderBargePhotos();
+            } else {
+              renderAreaSections();
+              updateSectionVisibility();
+            }
+            saveToStorage();
+            showToast(`Foto "${file.name}" berhasil dilampirkan.`, 'success');
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function compressImage(dataUrl, maxWidth, quality, callback) {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width;
+        let h = img.height;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => {
+        showToast('Gagal memproses file gambar. Pastikan format gambar valid.', 'warning');
+      };
+      img.src = dataUrl;
+    }
+
+    function removePhoto(sectionId, photoId) {
+      if (!appState.photos[sectionId]) return;
+      appState.photos[sectionId] = appState.photos[sectionId].filter(p => p.id !== photoId);
+      if (sectionId === 'barge') {
+        renderBargePhotos();
+      } else {
+        renderAreaSections();
+        updateSectionVisibility();
+      }
+      saveToStorage();
+      showToast('Foto bukti dihapus.', 'info');
+    }
+
+    function renderBargePhotos() {
+      const photos = appState.photos['barge'] || [];
+      const label = document.getElementById('barge-photo-label');
+      const gallery = document.getElementById('barge-photo-gallery');
+      if (label) {
+        label.innerHTML = `<i class="fa-solid fa-camera mr-1.5 text-[#D97706]"></i>Foto Dokumentasi Bukti Tongkang (${photos.length})`;
+      }
+      if (!gallery) return;
+
+      if (photos.length === 0) {
+        gallery.innerHTML = `<p class="col-span-full text-xs text-slate-500 italic no-print">Belum ada foto dokumentasi tongkang dilampirkan.</p>`;
+        return;
+      }
+
+      gallery.innerHTML = photos.map(p => `
+        <div class="relative border-2 border-slate-300 bg-white">
+          <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover block" />
+          <div class="p-1.5 text-[11px] font-medium text-slate-700 truncate border-t border-slate-200">${escapeHtml(p.name)}</div>
+          <button type="button" onclick="removePhoto('barge', '${p.id}')" title="Hapus Foto"
+            class="no-print absolute top-1 right-1 w-7 h-7 bg-rose-700 hover:bg-rose-800 text-white text-xs flex items-center justify-center">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // STATISTIK KEPATUHAN K3 & REKAP OTOMATIS TEMUAN NOK
+    // =========================================================================
+    function getSectionStats(items) {
+      const total = items.length;
+      let ok = 0, nok = 0, na = 0;
+      items.forEach(item => {
+        const st = appState.responses[item.id]?.status;
+        if (st === 'OK') ok++;
+        else if (st === 'NOK') nok++;
+        else if (st === 'NA') na++;
+      });
+      const answered = ok + nok + na;
+      const applicable = ok + nok;
+      const compliance = applicable > 0 ? Math.round((ok / applicable) * 100) : 0;
+      return { total, ok, nok, na, answered, applicable, compliance };
+    }
+
+    function updateDashboardStats() {
+      const allItems = [
+        ...appState.areaSections.flatMap(s => s.items),
+        ...appState.bargeItems
+      ];
+      const stats = getSectionStats(allItems);
+
+      document.getElementById('stat-answered').textContent = `${stats.answered} / ${stats.total}`;
+      document.getElementById('stat-ok').textContent = stats.ok;
+      document.getElementById('stat-nok').textContent = stats.nok;
+      document.getElementById('stat-na').textContent = stats.na;
+      document.getElementById('stat-percent').textContent = `${stats.compliance}%`;
+      document.getElementById('stat-bar').style.width = `${stats.compliance}%`;
+      document.getElementById('stat-progress-text').textContent = `${stats.ok} item OK dari ${stats.applicable} item berlaku (OK + NOK)`;
+
+      // Sinkronkan ringkasan bagian aktif & sticky bar mobile
+      const currentVal = getCurrentSelectionValue();
+      const targetSummaryEl = document.getElementById('active-target-summary');
+      const mobileStatsEl = document.getElementById('mobile-bar-stats');
+
+      if (currentVal === 'ALL') {
+        if (targetSummaryEl) {
+          targetSummaryEl.textContent = `Semua (A-F): ${stats.answered}/${stats.total} Terjawab • Kepatuhan ${stats.compliance}%`;
+        }
+      } else {
+        const secItems = currentVal === 'barge'
+          ? appState.bargeItems
+          : (appState.areaSections.find(s => s.id === currentVal)?.items || []);
+        const secStats = getSectionStats(secItems);
+        if (targetSummaryEl) {
+          targetSummaryEl.textContent = `${secStats.answered}/${secStats.total} Terjawab • Kepatuhan ${secStats.compliance}%`;
+        }
+      }
+
+      if (mobileStatsEl) {
+        mobileStatsEl.textContent = `${stats.compliance}% OK • ${stats.nok} NOK`;
+      }
+
+      updateNokSummary();
+    }
+
+    function updateNokSummary() {
+      const box = document.getElementById('nok-summary-box');
+      const list = document.getElementById('nok-summary-list');
+      const entries = [];
+
+      appState.areaSections.forEach(sec => {
+        sec.items.forEach((item, idx) => {
+          const r = appState.responses[item.id];
+          if (r && r.status === 'NOK') {
+            entries.push({
+              label: `${sec.shortTitle} (${sec.code}.${idx + 1})`,
+              text: item.text,
+              finding: r.finding || '(Keterangan belum diisi)',
+              action: r.action || '-',
+              pic: r.pic || '-'
+            });
+          }
+        });
+      });
+
+      appState.bargeItems.forEach((item, idx) => {
+        const r = appState.responses[item.id];
+        if (r && r.status === 'NOK') {
+          entries.push({
+            label: `F. Inspeksi Tongkang (F.${idx + 1})`,
+            text: item.text,
+            finding: r.finding || '(Keterangan belum diisi)',
+            action: r.action || '-',
+            pic: r.pic || '-'
+          });
+        }
+      });
+
+      if (entries.length === 0) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      list.innerHTML = entries.map(e => `
+        <li>
+          <span class="font-extrabold">[${escapeHtml(e.label)}]</span> ${escapeHtml(e.text)}
+          <div class="text-slate-800 mt-0.5">
+            <strong>Keterangan:</strong> ${escapeHtml(e.finding)} &bull;
+            <strong>Tindak Lanjut:</strong> ${escapeHtml(e.action)} &bull;
+            <strong>PIC &amp; Due Date:</strong> ${escapeHtml(e.pic)}
+          </div>
+        </li>
+      `).join('');
+    }
+
+    // =========================================================================
+    // TANDA TANGAN DIGITAL (3 KOLOM CANVAS INTERAKTIF)
+    // =========================================================================
+    function initSignaturePads() {
+      ['sig-inspector', 'sig-jettymaster', 'sig-ktt'].forEach(canvasId => {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        function resizePad() {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+          canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#0F294A';
+
+          if (appState.signatures[canvasId]) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            img.src = appState.signatures[canvasId];
+          }
+        }
+
+        resizePad();
+        window.addEventListener('resize', resizePad);
+
+        function getCoordinates(ev) {
+          const rect = canvas.getBoundingClientRect();
+          const clientX = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
+          const clientY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
+          return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function onStart(ev) {
+          isDrawing = true;
+          const pt = getCoordinates(ev);
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+        }
+
+        function onMove(ev) {
+          if (!isDrawing) return;
+          if (ev.cancelable) ev.preventDefault();
+          const pt = getCoordinates(ev);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        }
+
+        function onEnd() {
+          if (!isDrawing) return;
+          isDrawing = false;
+          appState.signatures[canvasId] = canvas.toDataURL('image/png');
+          saveToStorage();
+        }
+
+        canvas.addEventListener('mousedown', onStart);
+        canvas.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onEnd);
+
+        canvas.addEventListener('touchstart', onStart, { passive: false });
+        canvas.addEventListener('touchmove', onMove, { passive: false });
+        canvas.addEventListener('touchend', onEnd);
+      });
+    }
+
+    function clearSignature(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      appState.signatures[canvasId] = null;
+      saveToStorage();
+      showToast('Tanda tangan dihapus.', 'info');
+    }
+
+    // =========================================================================
+    // STORAGE, CETAK PDF A4 & EKSPOR CSV / JSON
+    // =========================================================================
+    function bindMetaInputs() {
+      document.querySelectorAll('.meta-field').forEach(el => {
+        if (appState.meta[el.id] !== undefined) {
+          if (el.type === 'checkbox') el.checked = Boolean(appState.meta[el.id]);
+          else el.value = appState.meta[el.id];
+        }
+        el.addEventListener('input', () => {
+          appState.meta[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+          if (el.id === 'meta-docno') {
+            const printDoc = document.getElementById('print-doc-code');
+            if (printDoc) printDoc.textContent = el.value;
+          }
+          if (el.id === 'meta-site' || el.id === 'meta-date' || el.id === 'meta-shift') {
+            updatePrintSiteSubtitle();
+          }
+          saveToStorage();
+        });
+        el.addEventListener('change', () => {
+          appState.meta[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+          updatePrintSiteSubtitle();
+          saveToStorage();
+        });
+      });
+    }
+
+    function bindBargeInputs() {
+      document.querySelectorAll('.barge-field').forEach(el => {
+        if (appState.bargeInfo[el.id] !== undefined) {
+          el.value = appState.bargeInfo[el.id];
+        }
+        el.addEventListener('input', () => {
+          appState.bargeInfo[el.id] = el.value;
+          saveToStorage();
+        });
+        el.addEventListener('change', () => {
+          appState.bargeInfo[el.id] = el.value;
+          saveToStorage();
+        });
+      });
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const statusEl = document.getElementById('autosave-status');
+        if (statusEl) {
+          const hm = new Date().toTimeString().slice(0, 5);
+          statusEl.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-400"></i> Tersimpan (${hm})`;
+        }
+      } catch (err) {
+        console.warn('Gagal menyimpan ke LocalStorage:', err);
+      }
+    }
+
+    function saveFormManual() {
+      saveToStorage();
+      showToast('Draf FORM INSPEKSI berhasil disimpan.', 'success');
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        appState = {
+          ...appState,
+          ...parsed,
+          meta: { ...appState.meta, ...(parsed.meta || {}) },
+          bargeInfo: { ...appState.bargeInfo, ...(parsed.bargeInfo || {}) },
+          areaSections: parsed.areaSections || JSON.parse(JSON.stringify(DEFAULT_AREA_SECTIONS)),
+          bargeItems: parsed.bargeItems || JSON.parse(JSON.stringify(DEFAULT_BARGE_ITEMS)),
+          responses: parsed.responses || {},
+          photos: parsed.photos || {},
+          signatures: {
+            'sig-inspector': null,
+            'sig-jettymaster': null,
+            'sig-ktt': null,
+            ...(parsed.signatures || {})
+          }
+        };
+      } catch (err) {
+        console.warn('Gagal memuat data tersimpan:', err);
+      }
+    }
+
+    function confirmResetForm() {
+      openConfirmModal(
+        'Reset Seluruh Form Inspeksi?',
+        'Seluruh isian, checklist Bagian A–F, foto dokumentasi, dan tanda tangan digital akan dihapus. Lanjutkan?',
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          appState = {
+            activeTab: 'hauling',
+            viewMode: 'tab',
+            meta: {
+              'meta-company': 'PT Sandai Persada Tambang',
+              'meta-docno': '',
+              'meta-date': '',
+              'meta-shift': 'Shift 1',
+              'meta-site': '',
+              'meta-inspector': '',
+              'meta-dept': '',
+              'meta-weather': '',
+              'meta-swa': false,
+              'meta-critical-notes': '',
+              'sig-inspector-name': '',
+              'sig-inspector-role': '',
+              'sig-jettymaster-name': '',
+              'sig-jettymaster-role': '',
+              'sig-ktt-name': '',
+              'sig-ktt-role': ''
+            },
+            areaSections: JSON.parse(JSON.stringify(DEFAULT_AREA_SECTIONS)),
+            bargeItems: JSON.parse(JSON.stringify(DEFAULT_BARGE_ITEMS)),
+            bargeInfo: {
+              'barge-name': '',
+              'barge-tug': '',
+              'barge-capacity': '',
+              'barge-voyage': '',
+              'barge-jetty-loc': '',
+              'barge-master': '',
+              'draft-fore-port': '',
+              'draft-fore-stbd': '',
+              'draft-mid-port': '',
+              'draft-mid-stbd': '',
+              'draft-aft-port': '',
+              'draft-aft-stbd': '',
+              'draft-freeboard': '',
+              'barge-decision': '',
+              'barge-decision-notes': ''
+            },
+            responses: {},
+            photos: {},
+            signatures: { 'sig-inspector': null, 'sig-jettymaster': null, 'sig-ktt': null }
+          };
+
+          document.querySelectorAll('.meta-field').forEach(el => {
+            if (el.type === 'checkbox') el.checked = false;
+            else if (el.id === 'meta-company') el.value = 'PT Sandai Persada Tambang';
+            else if (el.id === 'meta-shift') el.value = 'Shift 1';
+            else el.value = '';
+          });
+
+          document.querySelectorAll('.barge-field').forEach(el => {
+            el.value = '';
+          });
+
+          setDefaultDate();
+          syncCompanyBrandingAndDoc(true);
+          updatePrintSiteSubtitle();
+          clearSignature('sig-inspector');
+          clearSignature('sig-jettymaster');
+          clearSignature('sig-ktt');
+          syncTargetControls();
+          renderQuickTargetPills();
+          renderAreaSections();
+          renderBargeChecklist();
+          renderBargeDecisionState();
+          renderBargePhotos();
+          updateSectionVisibility();
+          updateDashboardStats();
+          showToast('Form Inspeksi berhasil di-reset.', 'info');
+        }
+      );
+    }
+
+    function triggerPrint(mode) {
+      saveToStorage();
+      updatePrintSiteSubtitle();
+      const container = document.getElementById('sections-container');
+      document.querySelectorAll('.panel-section').forEach(sec => sec.classList.remove('print-target'));
+
+      const effectiveMode = (mode === 'active' && appState.viewMode === 'all') ? 'all' : mode;
+
+      if (effectiveMode === 'active') {
+        container.classList.remove('print-all-sections');
+        container.classList.add('print-active-only');
+        const target = document.getElementById(`section-${appState.activeTab}`);
+        if (target) target.classList.add('print-target');
+      } else {
+        container.classList.remove('print-active-only');
+        container.classList.add('print-all-sections');
+      }
+
+      window.print();
+    }
+
+    function exportJSON() {
+      const payload = {
+        formTitle: 'FORM INSPEKSI',
+        exportedAt: new Date().toISOString(),
+        metadata: appState.meta,
+        areaSections: appState.areaSections.map(sec => ({
+          code: sec.code,
+          title: sec.title,
+          items: sec.items.map((item, idx) => ({
+            no: `${sec.code}.${idx + 1}`,
+            pertanyaan: item.text,
+            ...(appState.responses[item.id] || { status: '', finding: '', action: '', pic: '' })
+          }))
+        })),
+        bargeInspection: {
+          identityAndDraft: appState.bargeInfo,
+          checklist: appState.bargeItems.map((item, idx) => ({
+            no: `F.${idx + 1}`,
+            pertanyaan: item.text,
+            ...(appState.responses[item.id] || { status: '', finding: '', action: '', pic: '' })
+          }))
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const docName = appState.meta['meta-docno'] || 'FORM_INSPEKSI';
+      downloadBlob(blob, `${docName}.json`);
+      showToast('File JSON berhasil diunduh.', 'success');
+    }
+
+    function exportCSV() {
+      const rows = [
+        ['Judul Form', 'FORM INSPEKSI'],
+        ['Perusahaan', appState.meta['meta-company'] || ''],
+        ['Nomor Dokumen', appState.meta['meta-docno'] || ''],
+        ['Tanggal Inspeksi', appState.meta['meta-date'] || ''],
+        ['Shift', appState.meta['meta-shift'] || ''],
+        ['Lokasi / Site', appState.meta['meta-site'] || ''],
+        ['Inspektur', appState.meta['meta-inspector'] || ''],
+        ['Jabatan / Departemen', appState.meta['meta-dept'] || ''],
+        ['Cuaca / Kondisi Umum', appState.meta['meta-weather'] || ''],
+        ['Tongkang (BG) / Tugboat (TB)', `${appState.bargeInfo['barge-name'] || ''} / ${appState.bargeInfo['barge-tug'] || ''}`],
+        ['Kapasitas / DWT', appState.bargeInfo['barge-capacity'] || ''],
+        ['No. Voyage / Trip', appState.bargeInfo['barge-voyage'] || ''],
+        ['Lokasi Jetty / Anchorage', appState.bargeInfo['barge-jetty-loc'] || ''],
+        ['Nakhoda / Master', appState.bargeInfo['barge-master'] || ''],
+        ['Draft Fore (Port/Stbd)', `${appState.bargeInfo['draft-fore-port'] || '-'} / ${appState.bargeInfo['draft-fore-stbd'] || '-'}`],
+        ['Draft Midship (Port/Stbd)', `${appState.bargeInfo['draft-mid-port'] || '-'} / ${appState.bargeInfo['draft-mid-stbd'] || '-'}`],
+        ['Draft Aft (Port/Stbd)', `${appState.bargeInfo['draft-aft-port'] || '-'} / ${appState.bargeInfo['draft-aft-stbd'] || '-'}`],
+        ['Freeboard Awal', appState.bargeInfo['draft-freeboard'] || '-'],
+        ['Keputusan Kelayakan Tongkang', appState.bargeInfo['barge-decision'] || '-'],
+        [],
+        ['Bagian', 'No', 'Item Pemeriksaan', 'Status', 'Keterangan', 'Tindak Lanjut', 'PIC & Due Date']
+      ];
+
+      appState.areaSections.forEach(sec => {
+        sec.items.forEach((item, idx) => {
+          const r = appState.responses[item.id] || { status: '', finding: '', action: '', pic: '' };
+          rows.push([
+            sec.title,
+            `${sec.code}.${idx + 1}`,
+            item.text,
+            r.status || 'BELUM DIPERIKSA',
+            r.finding || '',
+            r.action || '',
+            r.pic || ''
+          ]);
+        });
+      });
+
+      appState.bargeItems.forEach((item, idx) => {
+        const r = appState.responses[item.id] || { status: '', finding: '', action: '', pic: '' };
+        rows.push([
+          'Bagian F: Inspeksi Tongkang',
+          `F.${idx + 1}`,
+          item.text,
+          r.status || 'BELUM DIPERIKSA',
+          r.finding || '',
+          r.action || '',
+          r.pic || ''
+        ]);
+      });
+
+      const csvContent = '\uFEFF' + rows
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const docName = appState.meta['meta-docno'] || 'FORM_INSPEKSI';
+      downloadBlob(blob, `${docName}.csv`);
+      showToast('File CSV berhasil diunduh.', 'success');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // TOAST, MODAL & ESCAPE HTML
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      let container = document.getElementById('toast-container');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print';
+        document.body.appendChild(container);
+      }
+      const borderMap = {
+        success: 'border-emerald-500',
+        warning: 'border-[#D97706]',
+        info: 'border-sky-400'
+      };
+      const iconMap = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        info: 'fa-circle-info text-sky-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 bg-[#0F294A] text-white border-l-4 ${borderMap[type] || borderMap.info} text-xs font-bold transition-opacity duration-300`;
+      toast.innerHTML = `
+        <i class="fa-solid ${iconMap[type] || iconMap.info} text-sm"></i>
+        <span class="flex-1">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const btnCancel = document.getElementById('modal-cancel');
+      const btnConfirm = document.getElementById('modal-confirm');
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      btnCancel.onclick = close;
+      btnConfirm.onclick = () => {
+        close();
+        onConfirm();
+      };
+    }
+
+    function escapeHtml(value) {
+      if (!value) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
