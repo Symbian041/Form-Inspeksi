@@ -87,10 +87,12 @@
     ========================================================================== */
     body.pdf-export-mode {
       background: #FFFFFF !important;
-      width: 794px !important; /* Exact A4 width at 96 DPI */
-      max-width: 794px !important;
+      width: 748px !important; /* Exact A4 printable width (210mm - 12mm margins) at 96 DPI */
+      min-width: 748px !important;
+      max-width: 748px !important;
       margin: 0 !important;
       padding: 0 !important;
+      overflow: visible !important;
       font-size: 8.5pt !important;
       line-height: 1.2 !important;
     }
@@ -105,10 +107,11 @@
     }
 
     body.pdf-export-mode main {
-      max-width: 100% !important;
-      width: 100% !important;
+      max-width: 748px !important;
+      width: 748px !important;
       margin: 0 !important;
-      padding: 8px 10px !important;
+      padding: 4px 6px !important;
+      box-sizing: border-box !important;
     }
 
     body.pdf-export-mode main > * + *,
@@ -2612,12 +2615,25 @@
             sec.classList.remove('hidden');
           }
         });
+      } else if (mode === 'active' && appState.activeArea !== 'all') {
+        panels.forEach(sec => {
+          if (sec.id !== appState.activeArea && !sec.classList.contains('hidden')) {
+            hiddenBackup.push(sec);
+            sec.classList.add('hidden');
+          }
+        });
       }
       return hiddenBackup;
     }
 
     function restoreSectionsVisibilityAfterPrint(hiddenBackup) {
-      hiddenBackup.forEach(sec => sec.classList.add('hidden'));
+      hiddenBackup.forEach(sec => {
+        if (appState.activeArea === 'all' || sec.id === appState.activeArea) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
     }
 
     /* Direct PDF Generator for Android APK / WebView & Mobile */
@@ -2680,8 +2696,12 @@
           useCORS: true,
           allowTaint: false,
           logging: false,
+          x: 0,
+          y: 0,
+          scrollX: 0,
           scrollY: 0,
-          windowWidth: 794
+          width: 748,
+          windowWidth: 748
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: {
