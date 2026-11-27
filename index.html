@@ -95,17 +95,14 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      /* Prevent Tailwind space-y-* & mt-* from adding extra whitespace during print */
       main > * + *,
       #checklist-sections-wrapper > * + *,
       .barge-body-print > * + * {
         margin-top: 4px !important;
       }
-      /* Hide duplicate screen header & screen buttons */
       header.screen-header {
         display: none !important;
       }
-      /* Compact Print Letterhead */
       #print-letterhead {
         margin-bottom: 4px !important;
         padding-bottom: 4px !important;
@@ -113,7 +110,6 @@
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
-      /* Compact 3rd-row KPI summary bar */
       #print-kpi-bar {
         display: block !important;
         margin-bottom: 4px !important;
@@ -155,7 +151,6 @@
         padding: 4px 6px !important;
         break-inside: auto !important;
       }
-      /* Allow large containers to flow naturally so no big blank gaps appear at page bottoms */
       .panel-section.avoid-split-print {
         page-break-inside: auto !important;
         break-inside: auto !important;
@@ -163,7 +158,6 @@
       .panel-section.p-0-print {
         padding: 0 !important;
       }
-      /* Keep Section Header Attached to First Content Block Below It */
       .panel-section > div:first-child {
         padding: 3px 6px !important;
         margin-bottom: 0 !important;
@@ -190,7 +184,6 @@
         font-size: 6.5pt !important;
         line-height: 1.15 !important;
       }
-      /* Compact Metadata Grid - Never Split Fields Across Pages */
       .meta-grid-print {
         display: grid !important;
         grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
@@ -205,7 +198,6 @@
         font-size: 6pt !important;
         margin-bottom: 0.5px !important;
       }
-      /* Compact Checklist Rows & Proper Indentation - Never Split a Row Across Pages */
       .checklist-row, .barge-row {
         padding: 2.5px 6px !important;
         page-break-inside: avoid !important;
@@ -247,7 +239,6 @@
         font-size: 6pt !important;
         border-width: 1px !important;
       }
-      /* Indent follow-up notes neatly under item text (22px badge + 6px gap = 28px) */
       .checklist-row .row-notes,
       .barge-row .row-notes {
         margin-top: 1.5px !important;
@@ -256,7 +247,6 @@
         grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
         gap: 4px !important;
       }
-      /* Hide empty optional inputs & wrapper if all empty */
       input.print-hide-empty:placeholder-shown,
       textarea.print-hide-empty:placeholder-shown {
         display: none !important;
@@ -266,7 +256,6 @@
       .print-notes-block:not(:has(textarea:not(:placeholder-shown), input[type="checkbox"]:checked)) {
         display: none !important;
       }
-      /* Compact Barge Section - Flow smoothly without leaving giant blank spaces */
       .barge-body-print {
         padding: 4px 6px !important;
       }
@@ -289,7 +278,6 @@
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 4px !important;
       }
-      /* Compact Photos & Signatures - Flow grid smoothly while keeping individual items intact */
       .photo-block-print {
         padding-top: 4px !important;
         margin-top: 4px !important;
@@ -411,17 +399,20 @@
           <!-- Dual Logo Box -->
           <div class="bg-white border-2 border-amber-400 px-2.5 py-1.5 flex items-center gap-2 shrink-0">
             <img id="screen-logo-group"
-                 src="https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT"
-                 data-fallback="https://lh3.googleusercontent.com/d/1X6AqKlsYYIsEmUWJJfLF8TMPJUUPUURa"
+                 src="https://drive.google.com/thumbnail?id=1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT&sz=w400"
+                 data-fallback="https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT"
+                 data-code="SPT GROUP"
                  alt="Logo SPT Group"
                  class="h-8 sm:h-9 w-auto object-contain"
-                 onerror="handleLogoError(this, 'SPT GROUP')" />
+                 onerror="handleLogoError(this)" />
             <div id="screen-logo-divider" class="h-7 w-[1.5px] bg-slate-300"></div>
             <img id="screen-logo-sub"
-                 src="https://lh3.googleusercontent.com/d/1tXbep_7y9pM2OY31j81kcU69glyRC1rA"
+                 src="https://drive.google.com/thumbnail?id=1tXbep_7y9pM2OY31j81kcU69glyRC1rA&sz=w400"
+                 data-fallback="https://lh3.googleusercontent.com/d/1tXbep_7y9pM2OY31j81kcU69glyRC1rA"
+                 data-code="SPT"
                  alt="Logo Entitas"
                  class="h-8 sm:h-9 w-auto object-contain"
-                 onerror="handleLogoError(this, 'SPT')" />
+                 onerror="handleLogoError(this)" />
           </div>
 
           <div class="min-w-0">
@@ -462,16 +453,26 @@
   <!-- MAIN CONTAINER -->
   <main id="main-container" class="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 space-y-4 sm:space-y-5">
 
-    <!-- PRINT-ONLY OFFICIAL LETTERHEAD (SPT Group & Selected Subsidiary) -->
+    <!-- PRINT-ONLY OFFICIAL LETTERHEAD -->
     <div id="print-letterhead" class="print-only border-b-2 border-[#0F294A] pb-2 mb-2">
       <div class="grid grid-cols-12 items-center gap-2">
-        <!-- Kiri: Logo SPT Group & Logo Entitas -->
         <div class="col-span-4 flex items-center gap-2">
-          <img id="print-logo-group" src="https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT" alt="Logo SPT Group" class="h-8 w-auto object-contain" />
+          <img id="print-logo-group"
+               src="https://drive.google.com/thumbnail?id=1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT&sz=w400"
+               data-fallback="https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT"
+               data-code="SPT GROUP"
+               alt="Logo SPT Group"
+               class="h-8 w-auto object-contain"
+               onerror="handleLogoError(this)" />
           <div id="print-logo-divider" class="h-6 w-[1.5px] bg-slate-300"></div>
-          <img id="print-logo-sub" src="https://lh3.googleusercontent.com/d/1tXbep_7y9pM2OY31j81kcU69glyRC1rA" alt="Logo Perusahaan" class="h-8 w-auto object-contain" />
+          <img id="print-logo-sub"
+               src="https://drive.google.com/thumbnail?id=1tXbep_7y9pM2OY31j81kcU69glyRC1rA&sz=w400"
+               data-fallback="https://lh3.googleusercontent.com/d/1tXbep_7y9pM2OY31j81kcU69glyRC1rA"
+               data-code="SPT"
+               alt="Logo Perusahaan"
+               class="h-8 w-auto object-contain"
+               onerror="handleLogoError(this)" />
         </div>
-        <!-- Tengah: Judul Resmi & Nama Perusahaan -->
         <div class="col-span-4 text-center">
           <div class="text-[8pt] font-extrabold uppercase tracking-widest text-amber-700 leading-tight">SPT GROUP</div>
           <div id="print-company-title" class="text-[10pt] font-extrabold uppercase tracking-tight text-[#0F294A] leading-tight">
@@ -481,7 +482,6 @@
             FORM INSPEKSI
           </div>
         </div>
-        <!-- Kanan: Metadata Dokumen -->
         <div class="col-span-4 text-right text-[7pt] leading-snug text-slate-700 border-l border-slate-300 pl-2">
           <div><span class="font-bold text-slate-900">No. Dokumen:</span> <span id="print-docno" class="font-mono font-bold text-[#0F294A]">SPT-INS-20260101-001</span></div>
           <div><span class="font-bold text-slate-900">Departemen:</span> HSE / K3LH &amp; Operasi</div>
@@ -490,7 +490,7 @@
       </div>
     </div>
 
-    <!-- BARIS KE-3: COMPLIANCE DASHBOARD / KPI BAR (KOMPAK DI LAYAR & CETAK) -->
+    <!-- COMPLIANCE DASHBOARD / KPI BAR -->
     <section id="print-kpi-bar" class="bg-white border-2 border-[#0F294A] p-2.5 sm:p-3">
       <div id="print-kpi-grid" class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center">
         <div class="bg-slate-50 border border-slate-300 px-2.5 py-1.5">
@@ -546,7 +546,6 @@
       </div>
 
       <div class="meta-grid-print grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
-        <!-- Perusahaan Dropdown (6 cols) -->
         <div class="md:col-span-6">
           <label for="meta-company" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A] mb-1">
             Nama Perusahaan <span class="text-rose-600">*</span>
@@ -558,7 +557,6 @@
           </select>
         </div>
 
-        <!-- Nomor Dokumen Otomatis (6 cols) -->
         <div class="md:col-span-6">
           <div class="flex items-center justify-between mb-1">
             <label for="meta-docno" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A]">
@@ -577,7 +575,6 @@
           </div>
         </div>
 
-        <!-- Tanggal (3 cols) -->
         <div class="md:col-span-3">
           <label for="meta-date" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
             Tanggal Inspeksi <span class="text-rose-600">*</span>
@@ -586,7 +583,6 @@
             class="meta-field w-full border-2 border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-[#0F294A] outline-none" />
         </div>
 
-        <!-- Jam (3 cols) -->
         <div class="md:col-span-3">
           <label for="meta-time" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
             Waktu / Jam
@@ -595,7 +591,6 @@
             class="meta-field w-full border-2 border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-[#0F294A] outline-none" />
         </div>
 
-        <!-- Shift (3 cols) -->
         <div class="md:col-span-3">
           <label for="meta-shift" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
             Shift Kerja
@@ -606,7 +601,6 @@
           </select>
         </div>
 
-        <!-- Kondisi Cuaca (3 cols) -->
         <div class="md:col-span-3">
           <label for="meta-weather" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
             Kondisi Cuaca
@@ -619,7 +613,6 @@
           </select>
         </div>
 
-        <!-- Site / Lokasi (4 cols) -->
         <div class="md:col-span-4">
           <label for="meta-site" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
             Site / Blok / Area Spesifik
@@ -628,7 +621,6 @@
             class="meta-field w-full border-2 border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
         </div>
 
-        <!-- Nama Inspektur (4 cols) -->
         <div class="md:col-span-4">
           <label for="meta-inspector" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
             Nama Inspektur / Petugas K3 <span class="text-rose-600">*</span>
@@ -637,7 +629,6 @@
             class="meta-field w-full border-2 border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none" />
         </div>
 
-        <!-- Jabatan & Pengawas Pendamping (4 cols) -->
         <div class="md:col-span-4">
           <label for="meta-role" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
             Jabatan / Pengawas Pendamping
@@ -663,7 +654,6 @@
           </div>
         </div>
 
-        <!-- Dropdown + Prev/Next Controls -->
         <div class="flex items-stretch gap-1.5 w-full lg:w-auto lg:min-w-[460px]">
           <button type="button" onclick="navigateArea(-1)" title="Area Sebelumnya"
             class="px-3 bg-slate-100 hover:bg-slate-200 border-2 border-[#0F294A] text-[#0F294A] font-extrabold text-xs transition shrink-0">
@@ -686,10 +676,7 @@
         </div>
       </div>
 
-      <!-- Compact Progress Status Pills -->
-      <div id="area-status-pills" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 mt-3 pt-3 border-t border-slate-200">
-        <!-- Populated dynamically via JS -->
-      </div>
+      <div id="area-status-pills" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 mt-3 pt-3 border-t border-slate-200"></div>
     </section>
 
     <!-- 3. DYNAMIC CHECKLIST SECTIONS (A - E) -->
@@ -697,7 +684,6 @@
 
     <!-- 4. FORM KHUSUS INSPEKSI TONGKANG (BAGIAN F) -->
     <section id="sec-f" class="panel-section p-0-print bg-white border-2 border-[#0F294A]" data-section-key="sec-f">
-      <!-- Section Banner -->
       <div class="bg-[#0F294A] text-white px-4 py-3 border-b-2 border-amber-500 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <span class="bg-amber-500 text-slate-950 font-extrabold text-xs px-2.5 py-1 uppercase">BAGIAN F</span>
@@ -844,9 +830,7 @@
               </button>
             </div>
           </div>
-          <div id="barge-checklist-container" class="border-2 border-slate-300 divide-y divide-slate-200">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="barge-checklist-container" class="border-2 border-slate-300 divide-y divide-slate-200"></div>
         </div>
 
         <!-- F.4 Keputusan Kelayakan Muat Tongkang -->
@@ -916,7 +900,6 @@
         </div>
       </div>
 
-      <!-- Critical Notes & SWA Flag -->
       <div class="print-notes-block mb-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
           <label for="meta-critical-notes" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0F294A]">
@@ -931,7 +914,6 @@
           class="meta-field print-hide-empty w-full border-2 border-slate-400 bg-white p-2.5 text-xs sm:text-sm text-slate-900 focus:border-[#0F294A] outline-none"></textarea>
       </div>
 
-      <!-- Auto NOK Summary List -->
       <div id="nok-summary-box" class="mb-4 border-2 border-slate-300 bg-slate-50 p-3">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-xs font-extrabold uppercase tracking-wider text-rose-700">
@@ -944,9 +926,7 @@
         </ul>
       </div>
 
-      <!-- 3 Signature Pads -->
       <div class="signature-grid-print grid grid-cols-1 md:grid-cols-3 gap-3.5">
-        <!-- Signer 1 -->
         <div class="signature-box border-2 border-slate-400 bg-white p-3 flex flex-col">
           <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
             <span class="text-[11px] font-extrabold uppercase text-[#0F294A]">1. Dilaksanakan Oleh</span>
@@ -961,7 +941,6 @@
             class="meta-field w-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600 outline-none" />
         </div>
 
-        <!-- Signer 2 -->
         <div class="signature-box border-2 border-slate-400 bg-white p-3 flex flex-col">
           <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
             <span class="text-[11px] font-extrabold uppercase text-[#0F294A]">2. Diperiksa / Pendamping</span>
@@ -976,7 +955,6 @@
             class="meta-field w-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600 outline-none" />
         </div>
 
-        <!-- Signer 3 -->
         <div class="signature-box border-2 border-slate-400 bg-white p-3 flex flex-col">
           <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
             <span class="text-[11px] font-extrabold uppercase text-[#0F294A]">3. Diketahui / Disetujui</span>
@@ -1025,27 +1003,27 @@
     /* ============================================================================
        1. KONFIGURASI ENTITAS PERUSAHAAN & LOGO GOOGLE DRIVE RESMI SPT GROUP
     ============================================================================ */
-    const LOGO_GROUP_PRIMARY = 'https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT';
-    const LOGO_GROUP_FALLBACK = 'https://lh3.googleusercontent.com/d/1X6AqKlsYYIsEmUWJJfLF8TMPJUUPUURa';
+    const LOGO_GROUP_PRIMARY = 'https://drive.google.com/thumbnail?id=1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT&sz=w400';
+    const LOGO_GROUP_FALLBACK = 'https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT';
 
     const COMPANY_CONFIG = {
       'PT Sandai Persada Tambang': {
         initial: 'SPT',
         shortName: 'PT Sandai Persada Tambang (SPT)',
-        logoPrimary: 'https://lh3.googleusercontent.com/d/1tXbep_7y9pM2OY31j81kcU69glyRC1rA',
-        logoFallback: 'https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT'
+        logoPrimary: 'https://drive.google.com/thumbnail?id=1tXbep_7y9pM2OY31j81kcU69glyRC1rA&sz=w400',
+        logoFallback: 'https://lh3.googleusercontent.com/d/1tXbep_7y9pM2OY31j81kcU69glyRC1rA'
       },
       'PT Labai Persada Tambang': {
         initial: 'LPT',
         shortName: 'PT Labai Persada Tambang (LPT)',
-        logoPrimary: 'https://lh3.googleusercontent.com/d/1wBPTt9ueJomN0CXrbBxShDWq9HvEpqYS',
-        logoFallback: 'https://lh3.googleusercontent.com/d/1_LHocTQd2GAnvY-gdH0pdiDKh7iDjzQT'
+        logoPrimary: 'https://drive.google.com/thumbnail?id=1wBPTt9ueJomN0CXrbBxShDWq9HvEpqYS&sz=w400',
+        logoFallback: 'https://lh3.googleusercontent.com/d/1wBPTt9ueJomN0CXrbBxShDWq9HvEpqYS'
       },
       'PT Sandai Kemakmuran Utama': {
         initial: 'SKU',
         shortName: 'PT Sandai Kemakmuran Utama (SKU)',
-        logoPrimary: 'https://lh3.googleusercontent.com/d/1Djk_tlA-ORaeG16GxYxV9zVcoj-z260S',
-        logoFallback: 'https://lh3.googleusercontent.com/d/1DYO6-C31jhQqt-fePjM42qDBLk7EWC4U'
+        logoPrimary: 'https://drive.google.com/thumbnail?id=1Djk_tlA-ORaeG16GxYxV9zVcoj-z260S&sz=w400',
+        logoFallback: 'https://lh3.googleusercontent.com/d/1Djk_tlA-ORaeG16GxYxV9zVcoj-z260S'
       }
     };
 
@@ -1164,7 +1142,7 @@
       company: 'PT Sandai Persada Tambang',
       docNo: '',
       meta: {},
-      responses: {}, // { 'A.1': { status: 'OK'|'NOK'|'NA'|'', note: '', pic: '' }, ... }
+      responses: {},
       customItems: { 'sec-a': [], 'sec-b': [], 'sec-c': [], 'sec-d': [], 'sec-e': [] },
       photos: { 'sec-a': [], 'sec-b': [], 'sec-c': [], 'sec-d': [], 'sec-e': [], 'sec-f': [] },
       barge: {
@@ -1207,21 +1185,29 @@
     }
 
     /* ============================================================================
-       5. COMPANY DROPDOWN, LOGO GOOGLE DRIVE & AUTO DOCUMENT NUMBER
+       5. COMPANY DROPDOWN, MULTI-STAGE LOGO LOADER & AUTO DOCUMENT NUMBER
     ============================================================================ */
-    function handleLogoError(imgEl, fallbackText) {
+    function buildSvgBadgeDataUrl(code) {
+      const safeCode = String(code || 'SPT').toUpperCase();
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="36" viewBox="0 0 96 36">
+        <rect width="96" height="36" fill="#0F294A"/>
+        <rect x="0" y="31" width="96" height="5" fill="#F59E0B"/>
+        <text x="48" y="21" font-family="Arial, sans-serif" font-weight="800" font-size="13" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">${safeCode}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function handleLogoError(imgEl) {
       const fb = imgEl.getAttribute('data-fallback');
-      if (fb && imgEl.src !== fb) {
+      const step = imgEl.getAttribute('data-err-step') || '0';
+      if (step === '0' && fb && imgEl.src !== fb) {
+        imgEl.setAttribute('data-err-step', '1');
         imgEl.src = fb;
         return;
       }
-      imgEl.style.display = 'none';
-      if (!imgEl.nextElementSibling || !imgEl.nextElementSibling.classList.contains('logo-text-fallback')) {
-        const span = document.createElement('span');
-        span.className = 'logo-text-fallback text-[11px] font-extrabold text-[#0F294A] px-1.5 py-0.5 bg-amber-100 border border-amber-400';
-        span.textContent = fallbackText;
-        imgEl.parentNode.insertBefore(span, imgEl.nextSibling);
-      }
+      const code = imgEl.getAttribute('data-code') || 'SPT';
+      imgEl.onerror = null;
+      imgEl.src = buildSvgBadgeDataUrl(code);
     }
 
     function handleCompanyChange() {
@@ -1235,28 +1221,33 @@
     function updateCompanyBranding(updateDocPrefix = true) {
       const cfg = COMPANY_CONFIG[appState.company] || COMPANY_CONFIG['PT Sandai Persada Tambang'];
 
-      // Update badges & print letterhead company name
       document.getElementById('header-entity-badge').textContent = cfg.shortName;
       document.getElementById('doc-initial-badge').textContent = cfg.initial;
       document.getElementById('print-company-title').textContent = appState.company.toUpperCase();
 
-      // Update screen subsidiary logo
       const screenSub = document.getElementById('screen-logo-sub');
       if (screenSub) {
-        screenSub.style.display = '';
-        const oldFb = screenSub.parentNode.querySelector('.logo-text-fallback');
-        if (oldFb) oldFb.remove();
+        screenSub.setAttribute('data-err-step', '0');
+        screenSub.setAttribute('data-code', cfg.initial);
         screenSub.setAttribute('data-fallback', cfg.logoFallback);
+        screenSub.onerror = function () { handleLogoError(this); };
         screenSub.src = cfg.logoPrimary;
       }
 
-      // Update print logos
       const printGroup = document.getElementById('print-logo-group');
       const printSub = document.getElementById('print-logo-sub');
-      if (printGroup) printGroup.src = LOGO_GROUP_PRIMARY;
-      if (printSub) printSub.src = cfg.logoPrimary;
+      if (printGroup) {
+        printGroup.setAttribute('data-err-step', '0');
+        printGroup.src = LOGO_GROUP_PRIMARY;
+      }
+      if (printSub) {
+        printSub.setAttribute('data-err-step', '0');
+        printSub.setAttribute('data-code', cfg.initial);
+        printSub.setAttribute('data-fallback', cfg.logoFallback);
+        printSub.onerror = function () { handleLogoError(this); };
+        printSub.src = cfg.logoPrimary;
+      }
 
-      // Update Document Number prefix automatically
       const docInput = document.getElementById('meta-docno');
       const currentVal = (docInput.value || '').trim();
       if (!currentVal) {
@@ -1387,7 +1378,6 @@
         sectionEl.setAttribute('data-section-key', area.id);
 
         sectionEl.innerHTML = `
-          <!-- Section Header -->
           <div class="bg-[#0F294A] text-white px-4 py-3 border-b-2 border-amber-500 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
               <span class="bg-amber-500 text-slate-950 font-extrabold text-xs px-2.5 py-1 uppercase">${area.code}</span>
@@ -1409,12 +1399,10 @@
             </div>
           </div>
 
-          <!-- Items List -->
           <div class="divide-y divide-slate-200">
             ${allItems.map((item, idx) => buildChecklistRowHTML(area.id, item, idx >= area.items.length)).join('')}
           </div>
 
-          <!-- Add Custom Item + Photo Upload Footer -->
           <div class="bg-slate-50 border-t-2 border-slate-200 p-3.5 sm:p-4 space-y-3">
             <div class="flex flex-col sm:flex-row gap-2 no-print">
               <input type="text" id="custom-input-${area.id}" placeholder="Tambah item pemeriksaan khusus untuk ${area.title}..."
@@ -1463,7 +1451,6 @@
       return `
         <div id="row-${item.code.replace(/\./g, '-')}" class="${rowClass} ${rowBg} p-3 sm:px-4 sm:py-2.5 transition-colors">
           <div class="row-main flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <!-- Code & Description -->
             <div class="flex items-start gap-2.5 min-w-0 flex-1">
               <span class="item-code-badge bg-[#0F294A] text-white text-[11px] font-extrabold font-mono w-10 h-6 flex items-center justify-center shrink-0 mt-0.5">
                 ${item.code}
@@ -1474,7 +1461,6 @@
               </div>
             </div>
 
-            <!-- Status Buttons (OK / NOK / N/A) -->
             <div class="status-group flex items-center gap-1.5 shrink-0 self-end sm:self-center">
               ${buildStatusButtonHTML(sectionId, item.code, 'OK', 'OK', resp.status === 'OK', 'emerald')}
               ${buildStatusButtonHTML(sectionId, item.code, 'NOK', 'NOK', resp.status === 'NOK', 'rose')}
@@ -1482,7 +1468,6 @@
             </div>
           </div>
 
-          <!-- Follow-up Notes & PIC -->
           <div class="row-notes mt-2 sm:pl-12 grid grid-cols-1 sm:grid-cols-12 gap-2">
             <div class="sm:col-span-8">
               <input type="text"
@@ -1526,7 +1511,6 @@
       if (!appState.responses[code]) {
         appState.responses[code] = { status: '', note: '', pic: '' };
       }
-      // Toggle off if clicked again
       appState.responses[code].status = (appState.responses[code].status === status) ? '' : status;
 
       if (sectionId === 'sec-f') {
@@ -1990,7 +1974,6 @@
 
       if (mode === 'active' && appState.activeArea !== 'all') {
         mainEl.classList.add('print-active-only');
-        // Always keep Identity (first panel-section) & Signatures (last panel-section) visible
         const panels = document.querySelectorAll('.panel-section');
         if (panels[0]) panels[0].classList.add('print-target');
         const targetSec = document.getElementById(appState.activeArea);
